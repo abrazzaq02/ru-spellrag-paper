@@ -1,0 +1,9 @@
+# Colab (GPU) experiments. Versions are recorded per run by scripts/00_check_env.py (pip freeze)
+# -> outputs/logs/env_*.json. After the first successful run, copy that freeze here to pin exact versions.
+sentence-transformers>=3.0
+chromadb
+groq
+rank_bm25==0.2.2
+pyyaml
+openpyxl
+pdfplumber

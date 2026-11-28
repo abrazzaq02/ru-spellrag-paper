@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Baseline results by query form (55 queries per form)}
+\label{tab:baseline}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Form & Hit@1 & Recall@3 & MRR & Accuracy & ``Don't know'' & Right reply\\
+ & & & & & replies & language\\
+\midrule
+\code{EN}       & 96.4\% & 100\%  & 0.982 & 100\%  & 0  & 76.4\%\\
+\code{RU\_STD}  & 74.5\% & 98.2\% & 0.858 & 90.9\% & 2  & 85.5\%\\
+\code{RU\_SHORT}& 61.8\% & 81.8\% & 0.703 & 76.4\% & 10 & 87.3\%\\
+\code{CM}       & 87.3\% & 98.2\% & 0.921 & 96.4\% & 1  & 81.8\%\\
+\bottomrule
+\end{tabular}}
+\end{table}

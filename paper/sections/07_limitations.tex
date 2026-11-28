@@ -1,0 +1,10 @@
+\section{Limitations}\label{sec:limitations}
+\begin{itemize}
+\item \textbf{Small, single-domain data.} The study uses 55 questions and 21 passages from one prospectus. Results may differ for larger or messier document collections, where retrieval is harder.
+\item \textbf{One writer.} All 220 queries were written by one annotator. Real students may use spellings we did not anticipate, so queries collected from several students would make the test harder and more realistic.
+\item \textbf{Lexicon overlap.} The RU-Norm lexicon was written with knowledge of common spellings, some of which also occur in our queries, so its gains may be optimistic. The English translation view (C) does not depend on the lexicon.
+\item \textbf{One model setup.} We fixed one embedding model, one LLM and one prompt on purpose. Other setups may be more or less sensitive to spelling.
+\item \textbf{Single run.} Each setting was run once. Hosted models can give slightly different outputs across runs even at temperature 0, so small differences (such as the three answers that became refusals) should be read with care.
+\item \textbf{Simple language check.} Reply language is judged with a word list, which cannot classify short replies such as ``60\%.''.
+\item \textbf{Checker built on baseline answers.} The key-fact checker was written while reading the baseline answers. We reduced this risk by checking the full system's answers by hand.
+\end{itemize}

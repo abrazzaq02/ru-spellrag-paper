@@ -1,0 +1,40 @@
+\section{Method}
+\subsection{Baseline RAG System}
+Each passage is embedded with bge-m3~\cite{chen2024m3}, a multilingual embedding model, and stored in ChromaDB with cosine similarity. For a query, the three closest passages are retrieved and passed to gpt-oss-20b~\cite{openai2025gptoss} through the Groq API at temperature 0. The prompt tells the model to answer only from the context, to say it does not know if the answer is missing, and to reply in the same language as the question. The embedding model, the language model and the prompt are fixed for every experiment. We do not compare models; the only thing that changes is how the query is written and, in Section~\ref{sec:fix}, how passages are retrieved.
+
+\input{figures/fig_pipeline}
+
+\subsection{Proposed Fix: Normalization and Multi-View Retrieval}\label{sec:fix}
+The fix changes only the retrieval step. It creates up to three views of each query and merges their rankings (Fig.~\ref{fig:pipeline}).
+\begin{enumerate}
+\item \textbf{Original view (A):} the query as typed.
+\item \textbf{Normalized view (B):} the query after RU-Norm, our rule and lexicon normalizer. It lowercases the text, reduces letters repeated three or more times (\textit{achaaa} to \textit{acha}), and replaces known chat spellings with one standard form using a lexicon of 175 entries (\textit{ktni} to \textit{kitni}, \textit{k} to \textit{ke}, \textit{smstr} to \textit{semester}). For example, ``exam dny k liye km se km ktni attendance zrori ha'' becomes ``exam dene ke liye kam se kam kitni attendance zaroori hai''. \rev{The lexicon was frozen (version~1) before the held-out queries were collected and was not changed afterwards.}
+\item \textbf{English view (C):} an English translation of the query, produced by the same gpt-oss-20b model with a short translation prompt.
+\end{enumerate}
+Each view gives a full ranking of the 21 passages. We merge rankings with Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}:
+\begin{equation}
+\mathrm{RRF}(d) = \sum_{v \in V} \frac{1}{k + \mathrm{rank}_v(d)}, \qquad k = 60,
+\end{equation}
+where $V$ is the set of views and $\mathrm{rank}_v(d)$ is the rank of passage $d$ in view $v$. We test five settings: A alone (the baseline), B alone, C alone, A+B fused (D), and A+B+C fused (E, the full system). Answers are generated only for E, using the same prompt as the baseline, so any change in answers comes from the retrieved passages. \rev{In the revision we also generate answers for C alone and for an oracle setting (Section~\ref{sec:newexp}).}
+
+\subsection{Evaluation}
+\textbf{Retrieval.} Hit@1 (the gold passage is ranked first), Recall@3 (the gold passage is among the three passages given to the model) and MRR over the top three. \rev{With multi-gold labels, a hit means any gold passage.}
+
+\textbf{Answer accuracy.} We first used the same LLM as a judge~\cite{zheng2023judge}, asking whether each answer contains the key fact of the gold answer. On manual review this judge disagreed with us on 16 of 220 answers (92.7\% agreement). All 16 were correct answers marked wrong; it never accepted a wrong answer. Most were short answers such as ``SAP.'', ``Invigilator ko.'' and ``30 marks.'' We therefore wrote a deterministic key-fact checker. For each question it lists the facts a correct answer must contain (for example 53,500 for the tuition fee, or a negative word such as \textit{nahi} or \textit{not} for yes/no questions with a ``no'' answer). Answers that say the information is unavailable are counted as wrong. On the baseline answers the checker matched our manual labels on all 220 answers. Because the checker was written while looking at those answers, the full system's answers were also checked by hand. \rev{All answers from the new experiments are scored with the same, unchanged checker and then checked by hand.}
+
+\textbf{Consistency.} The Spelling Consistency Score (SCS) is the share of the 55 questions answered correctly in all four forms. We also report retrieval consistency: the share of questions whose gold passage is ranked first in all four forms.
+
+\textbf{Reply language.} A reply counts as Roman Urdu if at least 12\% of its words are common Urdu function words (\textit{hai}, \textit{ke}, \textit{se}, \textit{nahi} and others). A reply is in the right language if it matches the expected language of its query. \rev{Because this word list cannot classify short replies, two people also labelled every reply independently as English, Roman Urdu, mixed, containing Urdu script, or language-neutral (only numbers or names, such as ``Rs. 53,500.''). We report Cohen's $\kappa$~\cite{cohen1960kappa} between them and language accuracy with and without the language-neutral replies.}
+
+\rev{\subsection{Additional Experiments}\label{sec:newexp}
+\textbf{Retriever baselines.} We compare bge-m3 with a lexical retriever, BM25~\cite{robertson2009bm25} (Okapi, $k_1{=}1.5$, $b{=}0.75$, lower-cased word tokens), a second multilingual dense retriever, multilingual-E5-large~\cite{wang2024me5} (with its \textit{query:}/\textit{passage:} prefixes), and a cross-encoder reranker, bge-reranker-v2-m3~\cite{bgereranker}, which reorders the top 20 passages of a ranking. Each retriever is run on views A, B and C and fused in the same way.
+
+\textbf{C alone and oracle.} To separate retrieval from generation, we generate answers with the top three passages of the English view alone (C), and with the gold passage given directly to the model as its only context (oracle). The oracle shows how well the generator does when retrieval is perfect.
+
+\textbf{Repeated runs.} API outputs can vary even at temperature 0. We therefore regenerate the answers of the full system E in five independent runs with the same retrieved passages and report the mean and standard deviation. Each run keeps its own record of every prompt, so no answer from one run or from an earlier session is reused in another.
+
+\textbf{Larger corpus and held-out queries.} Settings A--E are repeated on the larger corpus and on the held-out student queries, with no change to the lexicon, prompts or models.
+
+\textbf{Statistics.} Paired differences between systems are tested with an exact McNemar test~\cite{mcnemar1947}. 95\% confidence intervals use a question-level bootstrap~\cite{efron1993bootstrap}: the 55 questions are resampled with replacement, keeping all forms of a question together, with 10{,}000 resamples.
+
+\textbf{Cost and latency.} For every API call we log input and output tokens and the time of the call itself, excluding the fixed pause we add to stay within the free-tier rate limit; we also time each retrieval step.}

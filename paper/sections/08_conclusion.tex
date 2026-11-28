@@ -1,0 +1,7 @@
+\section{Conclusion and Future Work}
+A RAG assistant that answers every English question correctly can still fail on one in four chat-style Roman Urdu questions that mean exactly the same thing. On our 220-query test set, retrieval Hit@1 fell from 96.4\% to 61.8\%, accuracy fell from 100\% to 76.4\%, and only 67.3\% of questions were answered correctly in all four spellings. Most of these errors began at retrieval. We also showed that an LLM judge can misreport accuracy on short answers, so manual checks matter in small evaluations like ours. A training-free fix that combines a spelling normalizer, an English translation view and Reciprocal Rank Fusion raised chat-style accuracy to 89.1\% and the Spelling Consistency Score to 83.6\%. After the fix, most remaining errors came from the language model overlooking a correct passage, which makes generation the next problem to solve.
+
+In future work, we plan to collect naturally written queries from many students, index the full prospectus to make retrieval harder, compare other retrievers and language models, generate answers with the English view alone, repeat runs to measure variance, and let the normalizer learn spellings from data instead of a hand-written list. We release our queries and code so that others can test their own systems.
+
+\section*{Data and Code Availability}
+The RU-SpellRAG queries are available at \url{https://huggingface.co/datasets/Hassnain615/Queries}. The notebooks for the baseline and the fix are available at \url{https://github.com/Hassnain615/Robustness-of-RAG}.

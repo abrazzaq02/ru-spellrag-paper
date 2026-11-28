@@ -1,0 +1,14 @@
+\section{Related Work}
+\textbf{Roman Urdu retrieval.} Butt et al.~\cite{butt2025romanurdu} translated MS MARCO into Urdu and then transliterated it into Roman Urdu, creating the first Roman Urdu retrieval dataset. A fine-tuned multilingual model clearly beat BM25 on it. Their paper names informal spelling and code-switching as challenges but does not measure them, and it stops at ranking passages; no answers are generated.
+
+\textbf{Code-switched queries.} Zeng et al.~\cite{zeng2026csr} built CSR-L, a human-written benchmark of mixed-language queries, and tested lexical, dense, cross-encoder and late-interaction retrievers. Code-switching lowered scores even for strong multilingual models. Urdu is not among their languages, and they list romanization and spelling variation as outside their scope.
+
+\textbf{Transliterated queries.} Chari et al.~\cite{chari2025lost} showed that dense retrievers such as BGE-M3 lose much of their accuracy when queries in non-Latin-script languages are typed in Latin letters (as in Greeklish or Arabizi). Fine-tuning on a mix of native and Latin-script queries closed most of this gap. Their study evaluates retrieval only, and it needs training data and a fine-tuning step that a small project may not have.
+
+\textbf{Urdu RAG.} Ahmad et al.~\cite{ahmad2026drrag} proposed DR-RAG, which indexes each Urdu document both as text chunks and as generated question--answer pairs. It improved answer quality on Urdu QA. Their queries are in Urdu script, not Roman Urdu.
+
+\textbf{Answer language.} Li et al.~\cite{li2026drift} found that multilingual RAG models often answer in the wrong language when the retrieved text is in a different language from the question. They tested Chinese, Arabic and Russian, not romanized or code-mixed text. We check the same problem in our setting, where documents are in English and questions are often in Roman Urdu.
+
+\textbf{LLMs and code-mixed text.} Gupta et al.~\cite{gupta2024codemixer} measured how well large language models translate code-mixed text into English across five language pairs, including English--Hindi. This supports our choice of an LLM translation step as one retrieval view.
+
+\textbf{Gap.} These studies cover retrieval only, Urdu script only, or one fixed spelling. None measures how natural spelling variation in Roman Urdu affects the whole RAG pipeline, and none tests a fix that works without training. This paper addresses that gap.

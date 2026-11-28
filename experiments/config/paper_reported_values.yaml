@@ -1,0 +1,29 @@
+# Values as PRINTED in the submitted paper (transcribed from the PDF, 2026-11-27).
+# Used only by 05_reproduce_paper_numbers.py to check that saved outputs reproduce the paper.
+table2_baseline:   # per form: hit1, recall3, mrr, accuracy, dont_know, lang_ok
+  EN:       [0.964, 1.000, 0.982, 1.000, 0, 0.764]
+  RU_STD:   [0.745, 0.982, 0.858, 0.909, 2, 0.855]
+  RU_SHORT: [0.618, 0.818, 0.703, 0.764, 10, 0.873]
+  CM:       [0.873, 0.982, 0.921, 0.964, 1, 0.818]
+table3_hit1:       # EN, RU_STD, RU_SHORT, CM, recall3_all, mrr_all
+  A: [0.964, 0.745, 0.618, 0.873, 0.945, 0.866]
+  B: [0.964, 0.709, 0.782, 0.873, 0.982, 0.899]
+  C: [0.945, 0.927, 0.818, 0.927, 0.977, 0.938]
+  D: [0.964, 0.745, 0.691, 0.873, 0.968, 0.887]
+  E: [0.964, 0.764, 0.782, 0.891, 0.986, 0.915]
+table4:            # recall3 A,E ; dont_know A,E ; lang A,E
+  EN:       [1.000, 1.000, 0, 0, 0.764, 0.764]
+  RU_STD:   [0.982, 0.982, 2, 0, 0.855, 0.764]
+  RU_SHORT: [0.818, 0.964, 10, 3, 0.873, 0.873]
+  CM:       [0.982, 1.000, 1, 0, 0.818, 0.836]
+fig1_accuracy_E: {EN: 0.982, RU_STD: 0.945, RU_SHORT: 0.891, CM: 1.000}
+overall_accuracy: {A: 0.909, E: 0.955}
+scs: {A: 0.673, E: 0.836}
+retrieval_consistency: {A: 0.491, E: 0.636}
+mcnemar_answers: {fixed: 13, broken: 3, p: 0.021}
+mcnemar_hit1: {fixed: 11, broken: 0}
+mcnemar_recall3: {fixed: 9, broken: 0, p: 0.004}
+mcnemar_ru_short_answers: {fixed: 9, broken: 2, p: 0.065}
+scs_transitions: {now_pass: 12, now_fail: 3}
+baseline_accuracy_given_hit1: {hit: 0.960, miss: 0.705}
+llm_judge_accuracy: {EN: 0.945, RU_STD: 0.836, RU_SHORT: 0.709, CM: 0.855}

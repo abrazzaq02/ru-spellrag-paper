@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{\rev{Answer accuracy by retrieval setting on the 21-passage corpus. A and E (single run) are the original results; E (5 runs) gives mean $\pm$ SD over five independent runs. Brackets: 95\% bootstrap CI over questions.}}
+\label{tab:generation}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Setting & \code{EN} & \code{RU\_STD} & \code{RU\_SHORT} & \code{CM} & All & SCS & ``Don't know''\\
+\midrule
+A (original run) & 100\%  & 90.9\% & 76.4\% & 96.4\% & 90.9\%\,\PN & 67.3\%\,\PN & 13\\
+E (original run) & 98.2\% & 94.5\% & 89.1\% & 100\%  & 95.5\%\,\PN & 83.6\%\,\PN & 3$^{\dagger}$\\
+E (5 runs, mean $\pm$ SD) & \PN & \PN & \PN & \PN & \PN & \PN & \PN\\
+C alone                            & \PN & \PN & \PN & \PN & \PN & \PN & \PN\\
+Oracle (gold passage) & \PN & \PN & \PN & \PN & \PN & \PN & \PN\\
+\bottomrule
+\end{tabular}\\[1mm]
+\parbox{0.9\textwidth}{\footnotesize $^{\dagger}$See note under Table~\ref{tab:avse}.}
+\end{table*}

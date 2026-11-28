@@ -1,0 +1,8 @@
+\begin{abstract}
+Students in Pakistan often type questions in Roman Urdu, and the same word can be spelled in many ways (\textit{kitni}, \textit{ktni}, \textit{kitny}). We ask whether a retrieval-augmented generation (RAG) assistant gives the same answer when only the spelling of a question changes. We built a test set from our university prospectus: 55 questions, each written in four forms (English, standard Roman Urdu, chat-style Roman Urdu, and Roman Urdu--English code-mix), giving 220 queries. A baseline RAG system (bge-m3, ChromaDB, gpt-oss-20b) answered 100\% of English questions correctly but only 76.4\% of chat-style Roman Urdu questions. Retrieval Hit@1 fell from 96.4\% to 61.8\% on the same questions, and only 67.3\% of questions were answered correctly in all four spellings. Most errors came from retrieval, not generation. We also found that an LLM judge marked 16 correct answers as wrong, most of them short, so we report answers checked against fixed key facts and verified by hand. We then add a retrieval-side fix that needs no training: a Roman Urdu spelling normalizer and an English translation of the query, fused with Reciprocal Rank Fusion. This raised chat-style Roman Urdu accuracy from 76.4\% to 89.1\%, overall accuracy from 90.9\% to 95.5\% (McNemar $p = 0.021$), and the Spelling Consistency Score from 67.3\% to 83.6\%, with no change to the embedding model or the language model.
+\rev{\pending{Revised abstract: add held-out student queries, larger corpus, retriever baselines, oracle/C-alone, mean$\pm$SD over 5 runs and 95\% CIs once results exist.}}
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, Roman Urdu, spelling variation, code-mixing, robustness, low-resource languages
+\end{IEEEkeywords}

@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{\rev{Examples of the remaining error types. Retrieved IDs and replies are copied from the saved outputs of the original runs; gold passage IDs from the dataset.}}
+\label{tab:examples}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l p{4.6cm} c c c p{3.6cm} p{3.4cm}@{}}
+\toprule
+Query ID & Query & System & Top-3 retrieved & Gold & Reply & Error type\\
+\midrule
+Q02\_RU\_SHORT & mai apni attndnc kahan chk kr skta hun & A & C02, C18, C07 & C01 & Mujhe is baare mein maloomat nahin. & retrieval miss, safe refusal\\
+Q51\_RU\_SHORT & kia stdnt uni k nam pr chnda jma kr skty hn & E & C12, C18, C20 & C19 & Mujhe is baare mein maloomat nahin. & retrieval miss remains after fix\\
+Q28\_RU\_SHORT & 60\% sy km nmbr aen to konsa grd milta h & E & C11, C01, C05 & C11 & 60\% par D grade milta hai. & gold at rank 1, wrong fact\\
+Q43\_RU\_STD & Bees din tak kitne percent fees wapas hoti hai? & E & C15, C17, C12 & C15 & 100\% fees wapas hoti hai. & gold at rank 1, misread ``bees din''\\
+Q16\_RU\_SHORT & umra ki wja se mid reh jae to kia dobra ppr hoga & E & C07, C05, C03 & C07 & Mujhe maloom nahi. & gold at rank 1, refused anyway\\
+\midrule
+\multicolumn{7}{@{}l}{\pending{add 1--2 queries fixed by E (A wrong, E right) from fixed\_results.csv}}\\
+\bottomrule
+\end{tabular}}
+\end{table*}

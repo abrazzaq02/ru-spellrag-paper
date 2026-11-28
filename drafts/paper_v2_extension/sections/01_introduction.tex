@@ -1,0 +1,22 @@
+\section{Introduction}
+Universities are starting to use chatbots that answer student questions from official documents such as fee schedules and exam rules. Most of these chatbots use retrieval-augmented generation (RAG)~\cite{lewis2020rag}: the system first finds the most relevant passages, then a language model writes an answer from them. If the wrong passage is found, the answer is wrong or the model says it does not know.
+
+In Pakistan, many students type in Roman Urdu, which is Urdu written in the Latin alphabet. Roman Urdu has no fixed spelling. One student writes ``fee kab tak jama karwani hai'', another writes ``fee kb tk jma krwani ha'', and a third mixes in English: ``fees kab tak submit karni hai''. A person reads these as the same question. A retriever may not.
+
+Previous work has looked at parts of this problem. Butt et al.\ built the first Roman Urdu retrieval dataset~\cite{butt2025romanurdu}, but it tests retrieval only and its Roman Urdu text comes from machine transliteration, so it has one spelling per query. Zeng et al.\ showed that code-switched queries hurt many retrievers~\cite{zeng2026csr}, but they did not include Urdu and left spelling variation for future work. To our knowledge, no study has measured how spelling variation in Roman Urdu affects a full RAG pipeline, from retrieval to the final answer.
+
+This paper asks three questions:
+\begin{itemize}
+\item \textbf{RQ1:} How much does retrieval quality drop when the same question is written in different Roman Urdu spellings?
+\item \textbf{RQ2:} Does the final answer change, and does it come back in the right language?
+\item \textbf{RQ3:} Can a simple retrieval-side fix, with no model training, reduce the drop?
+\item \rev{\textbf{RQ4:} Do the findings hold for spellings written by other people, for a larger document collection, and for other retrievers?}
+\end{itemize}
+
+Our contributions are:
+\begin{enumerate}
+\item RU-SpellRAG, a test set of 55 questions over a real university prospectus, each written in four spelling forms (220 queries), with the correct answer and the correct passage marked for every query. \rev{We add a held-out set of chat-style and code-mixed queries written independently by \pending{N} students, and a larger corpus of \pending{N} passages.}
+\item A Spelling Consistency Score (SCS): the share of questions a system answers correctly in all four forms.
+\item A baseline study showing where the system fails, including the finding that an LLM judge was unreliable for short answers.
+\item A light fix, a spelling normalizer plus an English translation view fused with Reciprocal Rank Fusion~\cite{cormack2009rrf}, and an ablation of each part. \rev{We compare it with lexical, dense and cross-encoder baselines, an oracle-retrieval upper bound, and report variance over five runs with 95\% confidence intervals.}
+\end{enumerate}

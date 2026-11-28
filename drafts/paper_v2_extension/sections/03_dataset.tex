@@ -1,0 +1,14 @@
+\section{The RU-SpellRAG Dataset}
+\textbf{Knowledge base.} We used the student policy pages of the Aror University prospectus: exam eligibility, exam schedule, marks distribution, grading, course withdrawal, fee structure, fee refund, transport and hostel charges, and the code of conduct. Part of this material was in tables stored as images, which we typed out by hand. We split the text into 21 short passages, one per topic, so that each question has exactly one correct passage. All passages are in English, as in the original prospectus.
+
+\textbf{Questions.} We wrote 55 questions that a student might ask, such as the refund for leaving in the first 10 days or the minimum passing mark. Each question has a short gold answer and the ID of its gold passage. We then wrote every question in the four forms shown in Table~\ref{tab:forms}.
+
+\input{tables/tab1_forms}
+
+This gives 220 queries. The four forms of one question keep the same meaning and the same gold answer, so any change in the result comes from wording and spelling alone. The questions cover ten categories; fee questions are the largest group (15 questions) and grading the smallest (3). For English questions we expect an English reply, and for the three Roman Urdu forms a Roman Urdu reply.
+
+The \code{RU\_SHORT} forms follow common texting habits: vowels dropped (\textit{ktni}, \textit{smstr}), short forms of function words (\textit{k} for \textit{ke}, \textit{ha} for \textit{hai}, \textit{kb} for \textit{kab}), and \textit{y} endings (\textit{krny}, \textit{skty}). All queries were written by a single annotator, which is a limitation we return to in Section~\ref{sec:limitations}.
+
+\rev{\textbf{Held-out student queries.} To test whether the results depend on one writer, \pending{N (3--5)} students who took no part in writing the original queries or the normalizer each rewrote the 55 English questions in the \code{RU\_SHORT} and \code{CM} forms, without seeing our queries or the lexicon. The instructions contained no Roman Urdu example spellings, so that students were not steered towards our spellings, and the question order was randomised for each student. Participation was voluntary with informed consent; no names are stored with the data. This gives \pending{N} held-out queries after \pending{N} empty or skipped items were removed. The normalizer lexicon was frozen before collection (Section~\ref{sec:fix}).}
+
+\rev{\textbf{Larger corpus.} To make retrieval harder, we also index the rest of the prospectus. We keep the 21 passages unchanged and add \pending{N} passages from the other sections of the same prospectus (\pending{N} in total), built by packing paragraphs into chunks of 120--220 words; tables stored as images were typed by hand. Because several passages may now contain an answer, we marked every passage that contains each gold answer (multi-gold labels; \pending{who labelled, agreement, mean N gold passages per question}).}

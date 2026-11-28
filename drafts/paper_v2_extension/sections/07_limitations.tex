@@ -1,0 +1,10 @@
+\section{Limitations}\label{sec:limitations}
+\begin{itemize}
+\item \textbf{Small, single-domain data.} 55 questions and 21 passages from one prospectus. Results may differ for larger or messier document collections. \rev{\pending{Update after the larger-corpus experiment: the corpus is still from one university.}}
+\item \textbf{One writer.} All 220 queries were written by one annotator. Real students may use spellings we did not think of. Collecting queries from several students would make the test harder and more realistic. \rev{\pending{Update: held-out queries from N students now test this; they are still from one university and N is small.}}
+\item \textbf{Lexicon overlap.} The RU-Norm lexicon was written with knowledge of common spellings, some of which also appear in our queries. Its gains may therefore be optimistic. The English translation view (C) does not depend on the lexicon. \rev{\pending{Update with the held-out lexicon-coverage result.}}
+\item \textbf{One model setup.} We fixed one embedding model, one LLM and one prompt on purpose. Other setups may be more or less sensitive to spelling. \rev{The revision adds three retrievers but still uses one generator.}
+\item \textbf{Simple language check.} Reply language is judged by a word list, which can miss short replies such as ``60\%.'' \rev{We now add human labels.}
+\item \textbf{Checker built on baseline answers.} The key-fact checker was written while reading the baseline answers. We reduce this risk by checking the full system's answers by hand. \rev{Some of its patterns are lenient (for example, generic yes/no words), so every new answer set was also checked by hand.}
+\item \rev{\textbf{Hosted model.} gpt-oss-20b is accessed through an API that may change over time; we record the dates of all runs.}
+\end{itemize}

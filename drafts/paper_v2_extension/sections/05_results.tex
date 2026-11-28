@@ -1,0 +1,57 @@
+\section{Results}
+\input{figures/fig1_baseline_vs_full}
+\input{tables/tab2_baseline}
+\input{tables/tab3_ablation}
+
+\subsection{Baseline (RQ1, RQ2)}
+The baseline answered every English question correctly, but accuracy fell to 76.4\% for chat-style Roman Urdu (Table~\ref{tab:baseline}). The meaning and gold answer were the same in all four forms.
+
+Retrieval shows the clearest drop. Hit@1 fell by 34.6 points from \code{EN} to \code{RU\_SHORT}, and Recall@3 fell from 100\% to 81.8\%. So for about one in five chat-style questions, the correct passage never reached the model. Code-mixed questions did better than standard Roman Urdu, probably because they contain English keywords (fee, refund, midterm) that also appear in the English passages.
+
+Across all four forms, only 49.1\% of questions had the gold passage ranked first every time, and the Spelling Consistency Score was 67.3\%. In other words, for about one question in three, at least one way of writing it led to a wrong answer.
+
+Reply language was a separate weakness. The model answered 13 of the 55 English questions in Roman Urdu, even though the prompt asked for the language of the question. Five replies also slipped into Urdu script inside a Roman Urdu sentence. \rev{\pending{These counts come from the word-list check; confirm them with the human language labels (Section~\ref{sec:lang}) or reword.}}
+
+\subsection{LLM Judge Versus Manual Labels}
+The LLM judge gave lower accuracy than the manual labels for every form: 94.5\% vs.\ 100\% (\code{EN}), 83.6\% vs.\ 90.9\% (\code{RU\_STD}), 70.9\% vs.\ 76.4\% (\code{RU\_SHORT}) and 85.5\% vs.\ 96.4\% (\code{CM}). All 16 disagreements were correct answers marked wrong. With the judge, the gap from \code{EN} to \code{RU\_SHORT} happens to be 23.6 points either way. But every absolute number would be too low, and the drop for \code{CM} would look like 9.0 points instead of 3.6. This is why the rest of the paper uses the key-fact checker with manual verification.
+
+\subsection{Retrieval Ablation (RQ3)}
+Every new view improved retrieval on chat-style Roman Urdu, but no single setting was best on every measure (Table~\ref{tab:ablation}).
+
+Three points stand out. First, the normalizer alone (B) raised \code{RU\_SHORT} Hit@1 from 61.8\% to 78.2\% and \code{RU\_SHORT} Recall@3 from 81.8\% to 96.4\%, with no LLM call. It slightly hurt \code{RU\_STD} (74.5\% to 70.9\%), where there was little to normalize. Second, the English view alone (C) gave the best Hit@1 and MRR, which fits the fact that all passages are in English. Third, fusing views does not always add up: D was worse than B on \code{RU\_SHORT}, because the weak original ranking pulled the fused ranking down. The full system E had the highest Recall@3 (98.6\%). Since the model reads the top three passages, Recall@3 decides whether the answer is possible at all, so we used E for answer generation.
+
+\subsection{Full System Versus Baseline (RQ3)}
+\input{tables/tab4_A_vs_E}
+The full system raised overall answer accuracy from 90.9\% to 95.5\%, and the largest gain was on chat-style Roman Urdu (Fig.~\ref{fig:main}). \rev{The 95\% confidence intervals are \pending{A: [--,--]; E: [--,--]; paired difference E$-$A: [--,--]}.}
+
+The Spelling Consistency Score rose from 67.3\% to 83.6\%: 12 questions that failed in at least one form now passed in all four, and 3 went the other way. Retrieval consistency rose from 49.1\% to 63.6\%. Table~\ref{tab:avse} shows the other measures.
+
+We tested the changes with an exact McNemar test on the paired results. The fix corrected 13 answers and broke 3 ($p = 0.021$). For retrieval, it moved the gold passage to rank 1 for 11 queries and pushed none out of rank 1 ($p < 0.001$). It brought the gold passage into the top three for 9 queries and removed it for none ($p = 0.004$). Within \code{RU\_SHORT} alone, 9 answers were fixed and 2 broken ($p = 0.065$), so that subset is suggestive but too small to be significant on its own. \rev{(All four $p$-values follow exactly from the reported counts; we recomputed them independently.)}
+
+The three answers that became wrong (Q07\_EN, Q16\_RU\_SHORT, Q45\_RU\_SHORT) had the gold passage ranked first in both systems. In all three, the model replied ``I don't know'' even though the answer was in its context. This looks like instability in the language model, not a retrieval problem. \rev{The repeated runs below test this directly.}
+
+The reply-language score for \code{RU\_STD} fell from 85.5\% to 76.4\%. Most of the replies counted as wrong were short and had no Urdu words at all, such as ``30 marks.'' or ``Rs. 53,500.'' Our word-list check cannot classify such replies, so we do not read this drop as a real change in behaviour.
+
+\rev{
+\subsection{Retriever Baselines}
+\input{tables/tab6_retrievers}
+Table~\ref{tab:retrievers} compares bge-m3 with BM25, multilingual-E5 and a cross-encoder reranker. \pending{Describe: does the RU\_SHORT drop appear for every retriever? does B/C/E help each of them? does reranking close the gap?}
+
+\subsection{Retrieval Versus Generation: C Alone and Oracle}
+\input{tables/tab7_generation}
+\pending{Report C-alone accuracy vs.\ E (McNemar), and oracle accuracy per form. If the oracle is far below 100\% for Roman Urdu forms, generation is a real bottleneck; the gap between oracle and E is the part retrieval can still recover.}
+
+\subsection{Run-to-Run Variance}
+Over five independent runs of E, accuracy was \pending{mean $\pm$ SD} and SCS \pending{mean $\pm$ SD}; \pending{N} of 220 queries changed between correct and wrong in at least one run (Fleiss' $\kappa$ = \pending{--}). \pending{State whether the original single-run E result lies inside the five-run range, and the outcome of the cached-answer check (REVISION\_NOTES, I-1).}
+
+\subsection{Larger Corpus and Held-Out Queries (RQ4)}
+\input{tables/tab8_large_heldout}
+\input{tables/tab9_agreement_lang_cost}
+\pending{Larger corpus: change in Hit@1/accuracy for A and E vs.\ Table~\ref{tab:ablation}.} \pending{Held-out: A vs.\ E on student-written RU\_SHORT and CM; share of student tokens covered by the frozen lexicon (Table~\ref{tab:agreement}); does B still help when spellings are new? does C, which does not use the lexicon, help more?}
+
+\subsection{Reply Language Judged by People}\label{sec:lang}
+\pending{Report Table~\ref{tab:language}: $\kappa$, accuracy with and without language-neutral replies, and whether the 13 English questions answered in Roman Urdu are confirmed.}
+
+\subsection{Cost and Latency}
+\pending{Report Table~\ref{tab:cost}. E needs two LLM calls per query (translation and answer) against one for A.}
+}

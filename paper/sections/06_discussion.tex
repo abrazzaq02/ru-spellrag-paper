@@ -1,0 +1,19 @@
+\section{Error Analysis and Discussion}
+\input{tables/tab5_errors}
+Retrieval caused most of the baseline errors: of the 20 wrong answers, 12 had no gold passage in the top three. We classified all 20 by hand (Table~\ref{tab:errors}).
+
+Ten of the 20 errors are \code{RU\_SHORT} queries where retrieval failed and the model correctly declined to guess. For example, for ``shehr sy bhr rehny walon k liye transprt ki fes ktni h'' (Q49\_RU\_SHORT), the retriever returned examination passages instead of the transport fee. Refusing is the safer failure, but the student still leaves without an answer. This pattern supports a retrieval-side fix: once the right passage reaches the model, the model usually answers well. When the gold passage was ranked first, accuracy was 96.0\%; when it was not, accuracy was 70.5\%.
+
+The eight generation-side errors reveal a second, smaller problem. The model sometimes ignored an answer that was in its context when the question was in Roman Urdu, and in one case it read ``bees din'' (twenty days) as the ten-day refund rule. No retrieval fix can solve errors of this kind.
+
+The retrieval drop also differed by topic. In \code{RU\_SHORT}, Hit@1 was 33\% for conduct questions and 50\% for refund questions, while grading questions stayed at 100\%. Grading questions contain numbers and symbols (60\%, GPA, D grade) that look the same in any spelling, whereas conduct questions depend on Urdu words (\textit{hartaal}, \textit{siyasi sargarmi}, \textit{chanda}) that have no English counterpart in the passage.
+
+\textbf{What the fix changed.} The fix removed most retrieval failures. With the full system, only 3 of the 220 queries lacked the gold passage in the top three, down from 12. Seven of the ten remaining wrong answers had the gold passage ranked first, so the main bottleneck has moved from retrieval to generation. These seven include the broken reply to Q23\_RU\_STD and the 100\% refund given for ``bees din'' (Q43\_RU\_STD), both of which also failed in the baseline. Table~\ref{tab:examples} shows typical cases. Errors like these need better prompting or a stronger generator, not better retrieval.
+
+\input{tables/tab6_examples}
+
+\textbf{Which part to use.} The ablation suggests a practical choice. If no extra LLM call is allowed, the normalizer alone (B) delivers most of the \code{RU\_SHORT} retrieval gain at almost no cost, although its lexicon has to be maintained by hand. If one extra call per query is acceptable, the English view (C) gave the best ranking. Because we generated answers only for E, we cannot yet say whether C alone would also give better answers.
+
+\textbf{Cost.} The full system adds one LLM call per query for translation and two extra embedding lookups. On the free Groq tier this roughly doubled the number of API calls, which was the main practical limit in our runs. The normalizer itself adds almost no time.
+
+\textbf{Why a key-fact checker.} Our baseline judge never accepted a wrong answer but rejected 16 correct ones. Because its errors all pointed in one direction, a study relying on the judge would have under-reported accuracy across the board. For small test sets with short factual answers, a list of required facts per question is cheap, transparent and easy to check by hand.

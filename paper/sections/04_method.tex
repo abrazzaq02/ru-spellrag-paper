@@ -1,0 +1,29 @@
+\section{Method}
+\subsection{Baseline RAG System}
+Each passage is embedded with bge-m3~\cite{chen2024m3}, a multilingual embedding model, and stored in ChromaDB using cosine similarity. For each query, the three closest passages are retrieved and passed to gpt-oss-20b~\cite{openai2025gptoss} through the Groq API at temperature 0. The prompt asks the model to answer only from the given context, to say that it does not know when the answer is missing, and to reply in the language of the question. The embedding model, the language model and the prompt stay fixed across all experiments. We deliberately do not compare models: the only things that change are how the query is written and, in Section~\ref{sec:fix}, how passages are retrieved.
+
+\input{figures/fig_pipeline}
+
+\subsection{Proposed Fix: Normalization and Multi-View Retrieval}\label{sec:fix}
+The fix touches only the retrieval step. It builds up to three views of each query and merges their rankings (Fig.~\ref{fig:pipeline}).
+\begin{enumerate}
+\item \textbf{Original view (A):} the query exactly as typed.
+\item \textbf{Normalized view (B):} the query after RU-Norm, our rule-and-lexicon normalizer. RU-Norm lowercases the text, shortens letters repeated three or more times (\textit{achaaa} to \textit{acha}), and maps known chat spellings to one standard form using a lexicon of 175 entries (\textit{ktni} to \textit{kitni}, \textit{k} to \textit{ke}, \textit{smstr} to \textit{semester}). For example, ``exam dny k liye km se km ktni attendance zrori ha'' becomes ``exam dene ke liye kam se kam kitni attendance zaroori hai''.
+\item \textbf{English view (C):} an English translation of the query, produced by the same gpt-oss-20b model with a short translation prompt.
+\end{enumerate}
+Each view produces a full ranking of the 21 passages. We merge the rankings with Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}:
+\begin{equation}
+\mathrm{RRF}(d) = \sum_{v \in V} \frac{1}{k + \mathrm{rank}_v(d)}, \qquad k = 60,
+\end{equation}
+where $V$ is the set of views and $\mathrm{rank}_v(d)$ is the rank of passage $d$ in view $v$. We compare five settings: A alone (the baseline), B alone, C alone, A and B fused (D), and A, B and C fused (E, the full system). Answers are generated only for E, with the same prompt as the baseline, so any change in the answers comes from the passages that were retrieved.
+
+\subsection{Evaluation}
+\textbf{Retrieval.} We report Hit@1 (the gold passage is ranked first), Recall@3 (the gold passage is among the three passages given to the model) and MRR over the top three.
+
+\textbf{Answer accuracy.} We first used the same LLM as a judge~\cite{zheng2023judge}, asking whether each answer contained the key fact of the gold answer. When we reviewed its decisions by hand, the judge disagreed with us on 16 of 220 answers (92.7\% agreement). All 16 were correct answers that it marked wrong; it never accepted a wrong answer. Most of them were very short, such as ``SAP.'', ``Invigilator ko.'' and ``30 marks.''. We therefore wrote a deterministic key-fact checker instead. For each question, it lists the facts a correct answer must contain, for example 53,500 for the tuition fee, or a negative word such as \textit{nahi} or \textit{not} for yes/no questions whose answer is ``no''. Answers that say the information is unavailable count as wrong. On the baseline answers, the checker agreed with our manual labels on all 220 answers. Because the checker was written while reading those answers, we also checked the full system's answers by hand.
+
+\textbf{Consistency.} The Spelling Consistency Score (SCS) is the share of the 55 questions that are answered correctly in all four forms. We also report retrieval consistency: the share of questions whose gold passage is ranked first in all four forms.
+
+\textbf{Reply language.} A reply counts as Roman Urdu if at least 12\% of its words are common Urdu function words (\textit{hai}, \textit{ke}, \textit{se}, \textit{nahi} and others). A reply is in the right language if this matches the expected language of its query.
+
+\textbf{Significance.} We compare paired results with an exact McNemar test~\cite{mcnemar1947}.

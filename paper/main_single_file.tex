@@ -1,0 +1,340 @@
+% Same Question, Different Spelling -- single-file Overleaf version
+% Overleaf: New Project > Blank Project, paste this into main.tex, Compiler = pdfLaTeX, Recompile.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+\title{Same Question, Different Spelling: Robustness of Retrieval-Augmented Generation to Roman Urdu Spelling Variation}
+\author{\IEEEauthorblockN{Hassnain Soomro, Aqib Ahmed, Abdul Razaque, Liaquat Ali}
+\IEEEauthorblockA{Department of Artificial Intelligence\\
+Aror University of Art, Architecture, Design and Heritage, Sukkur, Pakistan\\
+\{f23ari13, f23ari35, f23ari02, f23ari29\}@aror.edu.pk}}
+\maketitle
+
+\begin{abstract}
+Many students in Pakistan type their questions in Roman Urdu, where the same word can be written several ways (\textit{kitni}, \textit{ktni}, \textit{kitny}). We ask a simple question: does a retrieval-augmented generation (RAG) assistant give the same answer when only the spelling of a question changes? To find out, we built a test set from our university prospectus with 55 questions, each written in four forms: English, standard Roman Urdu, chat-style Roman Urdu, and Roman Urdu--English code-mix (220 queries in total). A baseline RAG system (bge-m3, ChromaDB, gpt-oss-20b) answered every English question correctly but only 76.4\% of the chat-style Roman Urdu ones. On the same questions, retrieval Hit@1 dropped from 96.4\% to 61.8\%, and only 67.3\% of questions were answered correctly in all four spellings. Most errors started at retrieval rather than generation. We also found that an LLM judge rejected 16 correct answers, most of them short, so we score answers against fixed key facts and check them by hand. Finally, we propose a retrieval-side fix that needs no training: a Roman Urdu spelling normalizer and an English translation of the query, combined with Reciprocal Rank Fusion. The fix raised chat-style Roman Urdu accuracy from 76.4\% to 89.1\%, overall accuracy from 90.9\% to 95.5\% (McNemar $p = 0.021$), and the Spelling Consistency Score from 67.3\% to 83.6\%, without changing the embedding model or the language model.
+\end{abstract}
+
+\begin{IEEEkeywords}
+retrieval-augmented generation, Roman Urdu, spelling variation, code-mixing, robustness, low-resource languages
+\end{IEEEkeywords}
+\section{Introduction}
+Universities are beginning to use chatbots that answer student questions from official documents such as fee schedules and examination rules. Most of these systems rely on retrieval-augmented generation (RAG)~\cite{lewis2020rag}: they first look up the passages most related to the question and then ask a language model to write an answer from them. If the lookup returns the wrong passage, the answer is wrong, or the model says it does not know.
+
+In Pakistan, a large share of students type in Roman Urdu, that is, Urdu written with the Latin alphabet. Roman Urdu has no standard spelling. One student types ``fee kab tak jama karwani hai'', another types ``fee kb tk jma krwani ha'', and a third mixes in English: ``fees kab tak submit karni hai''. Any reader sees one question here. A retriever may see three different ones.
+
+Earlier work has looked at parts of this problem. Butt et al.\ built the first Roman Urdu retrieval dataset~\cite{butt2025romanurdu}, but it evaluates retrieval only, and its Roman Urdu text was produced by machine transliteration, so each query has a single spelling. Zeng et al.\ showed that code-switched queries hurt many retrievers~\cite{zeng2026csr}, but Urdu was not among their languages and they left spelling variation for future work. As far as we know, no study has measured how spelling variation in Roman Urdu affects a complete RAG pipeline, from retrieval through to the final answer.
+
+We study three questions:
+\begin{itemize}
+\item \textbf{RQ1:} How much does retrieval quality drop when the same question is written in different Roman Urdu spellings?
+\item \textbf{RQ2:} Does the final answer change, and does it come back in the right language?
+\item \textbf{RQ3:} Can a simple retrieval-side fix, with no model training, reduce the drop?
+\end{itemize}
+
+This paper makes four contributions:
+\begin{enumerate}
+\item \textbf{RU-SpellRAG}, a test set of 55 questions over a real university prospectus, each written in four spelling forms (220 queries), with the correct answer and the correct passage marked for every query.
+\item The \textbf{Spelling Consistency Score} (SCS): the share of questions a system answers correctly in all four forms.
+\item A \textbf{baseline study} that locates where the system fails, including evidence that an LLM judge is unreliable for short answers.
+\item A \textbf{light, training-free fix}, a spelling normalizer plus an English translation view combined with Reciprocal Rank Fusion~\cite{cormack2009rrf}, together with an ablation of each part.
+\end{enumerate}
+\section{Related Work}
+\textbf{Roman Urdu retrieval.} Butt et al.~\cite{butt2025romanurdu} translated MS MARCO into Urdu and transliterated it into Roman Urdu, creating the first Roman Urdu retrieval dataset. A fine-tuned multilingual model clearly outperformed BM25 on it. The authors name informal spelling and code-switching as open challenges but do not measure their effect, and the work stops at passage ranking; no answers are generated.
+
+\textbf{Code-switched queries.} Zeng et al.~\cite{zeng2026csr} built CSR-L, a benchmark of human-written mixed-language queries, and tested lexical, dense, cross-encoder and late-interaction retrievers. Code-switching lowered scores even for strong multilingual models. Urdu is not among their languages, and they explicitly leave romanization and spelling variation out of scope.
+
+\textbf{Transliterated queries.} Chari et al.~\cite{chari2025lost} showed that dense retrievers such as BGE-M3 lose much of their accuracy when queries in non-Latin-script languages are typed in Latin letters, as in Greeklish or Arabizi. Fine-tuning on a mix of native-script and Latin-script queries closed most of the gap. Their study covers retrieval only, and the remedy needs training data and a fine-tuning step that a small project may not be able to afford.
+
+\textbf{Urdu RAG.} Ahmad et al.~\cite{ahmad2026drrag} proposed DR-RAG, which indexes each Urdu document both as text chunks and as generated question--answer pairs, and reported better answer quality on Urdu question answering. Their queries are written in Urdu script, not Roman Urdu.
+
+\textbf{Answer language.} Li et al.~\cite{li2026drift} found that multilingual RAG systems often reply in the wrong language when the retrieved text and the question are in different languages. They studied Chinese, Arabic and Russian, not romanized or code-mixed text. We examine the same issue in a setting where documents are in English and questions are often in Roman Urdu.
+
+\textbf{LLMs and code-mixed text.} Gupta et al.~\cite{gupta2024codemixer} measured how well large language models translate code-mixed text into English across five language pairs, including English--Hindi. Their results support our use of an LLM translation step as one retrieval view.
+
+\textbf{The gap.} Existing studies look at retrieval only, at Urdu script only, or at a single fixed spelling. None measures how natural spelling variation in Roman Urdu affects a full RAG pipeline, and none tests a fix that works without training. This paper addresses that gap.
+\section{The RU-SpellRAG Dataset}
+\textbf{Knowledge base.} We used the student policy pages of the Aror University prospectus: examination eligibility, the examination schedule, marks distribution, grading, course withdrawal, the fee structure, fee refunds, transport and hostel charges, and the code of conduct. Some of this material was in tables stored as images, which we typed out by hand. We split the text into 21 short passages, one per topic, so that every question has exactly one correct passage. All passages are in English, as in the original prospectus.
+
+\textbf{Questions.} We wrote 55 questions that a student might realistically ask, such as how much fee is refunded when leaving in the first ten days, or what the minimum passing mark is. Each question has a short gold answer and the ID of its gold passage. We then wrote every question in the four forms shown in Table~\ref{tab:forms}.
+
+\begin{table*}[t]
+\centering
+\caption{The four query forms, with question Q01 as an example}
+\label{tab:forms}
+\begin{tabular}{@{}l p{4.2cm} l@{}}
+\toprule
+Form & Description & Example (Q01)\\
+\midrule
+\code{EN} & Plain English & What is the minimum attendance required to sit in the exam?\\
+\code{RU\_STD} & Roman Urdu, standard spelling & Exam dene ke liye kam se kam kitni attendance zaroori hai?\\
+\code{RU\_SHORT} & Roman Urdu, chat-style spelling with dropped vowels & exam dny k liye km se km ktni attendance zrori ha\\
+\code{CM} & Roman Urdu mixed with many English words & exam ke liye minimum attendance requirement kya hai?\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+This gives 220 queries. The four forms of a question share the same meaning and the same gold answer, so any difference in the result can only come from wording and spelling. The questions fall into ten categories; fees form the largest group (15 questions) and grading the smallest (3). We expect an English reply to English questions and a Roman Urdu reply to the three Roman Urdu forms.
+
+The \code{RU\_SHORT} forms follow common texting habits: dropped vowels (\textit{ktni}, \textit{smstr}), shortened function words (\textit{k} for \textit{ke}, \textit{ha} for \textit{hai}, \textit{kb} for \textit{kab}), and \textit{y} endings (\textit{krny}, \textit{skty}). All queries were written by a single annotator; we return to this limitation in Section~\ref{sec:limitations}.
+\section{Method}
+\subsection{Baseline RAG System}
+Each passage is embedded with bge-m3~\cite{chen2024m3}, a multilingual embedding model, and stored in ChromaDB using cosine similarity. For each query, the three closest passages are retrieved and passed to gpt-oss-20b~\cite{openai2025gptoss} through the Groq API at temperature 0. The prompt asks the model to answer only from the given context, to say that it does not know when the answer is missing, and to reply in the language of the question. The embedding model, the language model and the prompt stay fixed across all experiments. We deliberately do not compare models: the only things that change are how the query is written and, in Section~\ref{sec:fix}, how passages are retrieved.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.85\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt, fill=white},
+  view/.style={box, fill=blue!6, minimum width=24mm},
+  arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box, minimum width=22mm] (q) {User query\\[-1pt]\textit{exam dny k liye km se}\\[-1pt]\textit{km ktni attendance zrori ha}};
+\node[view, right=8mm of q, yshift=10mm] (a) {A: query as typed};
+\node[view, right=8mm of q] (b) {B: RU-Norm\\[-1pt](rules + 175-entry lexicon)};
+\node[view, right=8mm of q, yshift=-10mm] (c) {C: English translation\\[-1pt](gpt-oss-20b)};
+\node[box, right=7mm of b] (emb) {bge-m3\\[-1pt]embeddings\\[-1pt]+ ranking};
+\node[box, right=6mm of emb] (rrf) {RRF\\[-1pt]$k{=}60$};
+\node[box, right=6mm of rrf] (top) {top-3\\[-1pt]passages};
+\node[box, right=6mm of top] (llm) {gpt-oss-20b\\[-1pt]answer};
+\node[box, below=5mm of emb, minimum width=18mm, fill=gray!8] (kb) {Prospectus\\[-1pt]passages};
+\draw[arr] (q.east) -- ++(3mm,0) |- (a.west);
+\draw[arr] (q.east) -- (b.west);
+\draw[arr] (q.east) -- ++(3mm,0) |- (c.west);
+\draw[arr] (a.east) -- (emb.west);
+\draw[arr] (b.east) -- (emb.west);
+\draw[arr] (c.east) -- (emb.west);
+\draw[arr] (kb) -- (emb);
+\draw[arr] (emb) -- (rrf);
+\draw[arr] (rrf) -- (top);
+\draw[arr] (top) -- (llm);
+\draw[arr, dashed] (q.north) |- ([yshift=4mm]a.north) -| node[pos=0.25, above, font=\sffamily\tiny]{original question} (llm.north);
+\end{tikzpicture}}
+\caption{The full system (E). The query is turned into three views; each is ranked against the passages with bge-m3, the three rankings are fused with RRF, and the top three passages are given to the language model with the original question. The baseline (A) uses only the first view.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Proposed Fix: Normalization and Multi-View Retrieval}\label{sec:fix}
+The fix touches only the retrieval step. It builds up to three views of each query and merges their rankings (Fig.~\ref{fig:pipeline}).
+\begin{enumerate}
+\item \textbf{Original view (A):} the query exactly as typed.
+\item \textbf{Normalized view (B):} the query after RU-Norm, our rule-and-lexicon normalizer. RU-Norm lowercases the text, shortens letters repeated three or more times (\textit{achaaa} to \textit{acha}), and maps known chat spellings to one standard form using a lexicon of 175 entries (\textit{ktni} to \textit{kitni}, \textit{k} to \textit{ke}, \textit{smstr} to \textit{semester}). For example, ``exam dny k liye km se km ktni attendance zrori ha'' becomes ``exam dene ke liye kam se kam kitni attendance zaroori hai''.
+\item \textbf{English view (C):} an English translation of the query, produced by the same gpt-oss-20b model with a short translation prompt.
+\end{enumerate}
+Each view produces a full ranking of the 21 passages. We merge the rankings with Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}:
+\begin{equation}
+\mathrm{RRF}(d) = \sum_{v \in V} \frac{1}{k + \mathrm{rank}_v(d)}, \qquad k = 60,
+\end{equation}
+where $V$ is the set of views and $\mathrm{rank}_v(d)$ is the rank of passage $d$ in view $v$. We compare five settings: A alone (the baseline), B alone, C alone, A and B fused (D), and A, B and C fused (E, the full system). Answers are generated only for E, with the same prompt as the baseline, so any change in the answers comes from the passages that were retrieved.
+
+\subsection{Evaluation}
+\textbf{Retrieval.} We report Hit@1 (the gold passage is ranked first), Recall@3 (the gold passage is among the three passages given to the model) and MRR over the top three.
+
+\textbf{Answer accuracy.} We first used the same LLM as a judge~\cite{zheng2023judge}, asking whether each answer contained the key fact of the gold answer. When we reviewed its decisions by hand, the judge disagreed with us on 16 of 220 answers (92.7\% agreement). All 16 were correct answers that it marked wrong; it never accepted a wrong answer. Most of them were very short, such as ``SAP.'', ``Invigilator ko.'' and ``30 marks.''. We therefore wrote a deterministic key-fact checker instead. For each question, it lists the facts a correct answer must contain, for example 53,500 for the tuition fee, or a negative word such as \textit{nahi} or \textit{not} for yes/no questions whose answer is ``no''. Answers that say the information is unavailable count as wrong. On the baseline answers, the checker agreed with our manual labels on all 220 answers. Because the checker was written while reading those answers, we also checked the full system's answers by hand.
+
+\textbf{Consistency.} The Spelling Consistency Score (SCS) is the share of the 55 questions that are answered correctly in all four forms. We also report retrieval consistency: the share of questions whose gold passage is ranked first in all four forms.
+
+\textbf{Reply language.} A reply counts as Roman Urdu if at least 12\% of its words are common Urdu function words (\textit{hai}, \textit{ke}, \textit{se}, \textit{nahi} and others). A reply is in the right language if this matches the expected language of its query.
+
+\textbf{Significance.} We compare paired results with an exact McNemar test~\cite{mcnemar1947}.
+\section{Results}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=left, xbar, width=0.52\columnwidth, height=4.6cm, bar width=4pt,
+  xmin=55, xmax=100, xtick={60,80,100}, symbolic y coords={CM,RUSHORT,RUSTD,EN}, ytick={CM,RUSHORT,RUSTD,EN},
+  yticklabels={\code{CM},\code{RU\_SHORT},\code{RU\_STD},\code{EN}}, y tick label style={font=\scriptsize},
+  x tick label style={font=\scriptsize}, title={\scriptsize Retrieval Hit@1 (\%)}, enlarge y limits=0.2,
+  nodes near coords, nodes near coords style={font=\tiny}, legend style={draw=none,font=\scriptsize},
+  legend to name=fig1legend, legend columns=2]
+\addplot[fill=gray!45, draw=gray!70] coordinates {(96.4,EN) (74.5,RUSTD) (61.8,RUSHORT) (87.3,CM)};
+\addplot[fill=blue!55, draw=blue!70] coordinates {(96.4,EN) (76.4,RUSTD) (78.2,RUSHORT) (89.1,CM)};
+\legend{Baseline (A), Full system (E)}
+\end{axis}
+\begin{axis}[
+  at={(left.east)}, anchor=west, xshift=4mm, xbar, width=0.52\columnwidth, height=4.6cm, bar width=4pt,
+  xmin=55, xmax=100, xtick={60,80,100}, symbolic y coords={CM,RUSHORT,RUSTD,EN}, ytick={CM,RUSHORT,RUSTD,EN}, yticklabels={},
+  x tick label style={font=\scriptsize}, title={\scriptsize Answer accuracy (\%)}, enlarge y limits=0.2,
+  nodes near coords, nodes near coords style={font=\tiny}]
+\addplot[fill=gray!45, draw=gray!70] coordinates {(100,EN) (90.9,RUSTD) (76.4,RUSHORT) (96.4,CM)};
+\addplot[fill=blue!55, draw=blue!70] coordinates {(98.2,EN) (94.5,RUSTD) (89.1,RUSHORT) (100,CM)};
+\end{axis}
+\end{tikzpicture}\\[1mm]
+\ref{fig1legend}
+\caption{Baseline (A) vs.\ full system (E) by query form, 55 queries per form. The x-axis starts at 55\%.}
+\label{fig:main}
+\end{figure}
+\begin{table}[t]
+\centering
+\caption{Baseline results by query form (55 queries per form)}
+\label{tab:baseline}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Form & Hit@1 & Recall@3 & MRR & Accuracy & ``Don't know'' & Right reply\\
+ & & & & & replies & language\\
+\midrule
+\code{EN}       & 96.4\% & 100\%  & 0.982 & 100\%  & 0  & 76.4\%\\
+\code{RU\_STD}  & 74.5\% & 98.2\% & 0.858 & 90.9\% & 2  & 85.5\%\\
+\code{RU\_SHORT}& 61.8\% & 81.8\% & 0.703 & 76.4\% & 10 & 87.3\%\\
+\code{CM}       & 87.3\% & 98.2\% & 0.921 & 96.4\% & 1  & 81.8\%\\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{table*}[t]
+\centering
+\caption{Retrieval results for the five settings (Hit@1 per form; Recall@3 and MRR over all 220 queries). Best value in each column in bold.}
+\label{tab:ablation}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Setting & \code{EN} & \code{RU\_STD} & \code{RU\_SHORT} & \code{CM} & Recall@3 (all) & MRR (all)\\
+\midrule
+A: original (baseline)  & \textbf{96.4\%} & 74.5\% & 61.8\% & 87.3\% & 94.5\% & 0.866\\
+B: normalized           & \textbf{96.4\%} & 70.9\% & 78.2\% & 87.3\% & 98.2\% & 0.899\\
+C: English translation  & 94.5\% & \textbf{92.7\%} & \textbf{81.8\%} & \textbf{92.7\%} & 97.7\% & \textbf{0.938}\\
+D: A + B (RRF)          & \textbf{96.4\%} & 74.5\% & 69.1\% & 87.3\% & 96.8\% & 0.887\\
+E: A + B + C (RRF)      & \textbf{96.4\%} & 76.4\% & 78.2\% & 89.1\% & \textbf{98.6\%} & 0.915\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Baseline (RQ1, RQ2)}
+The baseline answered every English question correctly, but its accuracy fell to 76.4\% on chat-style Roman Urdu (Table~\ref{tab:baseline}), even though the meaning and the gold answer were identical across the four forms.
+
+The drop is clearest at retrieval. Hit@1 fell by 34.6 points from \code{EN} to \code{RU\_SHORT}, and Recall@3 fell from 100\% to 81.8\%. In other words, for roughly one chat-style question in five, the correct passage never reached the model. Code-mixed questions did better than standard Roman Urdu, probably because they contain English keywords (fee, refund, midterm) that also appear in the English passages.
+
+Across all four forms, the gold passage was ranked first every time for only 49.1\% of the questions, and the Spelling Consistency Score was 67.3\%. So for about one question in three, at least one way of writing it led to a wrong answer.
+
+Reply language was a separate weak point. Our word-list check flagged 13 of the 55 English questions as answered in Roman Urdu, even though the prompt asked for the language of the question, and five replies slipped into Urdu script in the middle of a Roman Urdu sentence.
+
+\subsection{LLM Judge Versus Manual Labels}
+The LLM judge reported lower accuracy than our manual labels for every form: 94.5\% vs.\ 100\% (\code{EN}), 83.6\% vs.\ 90.9\% (\code{RU\_STD}), 70.9\% vs.\ 76.4\% (\code{RU\_SHORT}) and 85.5\% vs.\ 96.4\% (\code{CM}). All 16 disagreements were correct answers marked as wrong. With the judge, the gap between \code{EN} and \code{RU\_SHORT} happens to be 23.6 points either way, but every absolute number would be too low, and the drop for \code{CM} would appear as 9.0 points instead of 3.6. For this reason, the rest of the paper uses the key-fact checker with manual verification.
+
+\subsection{Retrieval Ablation (RQ3)}
+Every new view improved retrieval on chat-style Roman Urdu, but no single setting was best on every measure (Table~\ref{tab:ablation}). Three findings stand out.
+
+First, the normalizer alone (B) raised \code{RU\_SHORT} Hit@1 from 61.8\% to 78.2\% and \code{RU\_SHORT} Recall@3 from 81.8\% to 96.4\% without any LLM call. It slightly hurt \code{RU\_STD} (74.5\% to 70.9\%), where there was little to normalize. Second, the English view alone (C) gave the best Hit@1 and MRR, which makes sense given that all passages are in English. Third, fusing views does not always add up: D was worse than B on \code{RU\_SHORT}, because the weak original ranking pulled the fused ranking down. The full system E reached the highest Recall@3 (98.6\%). Since the model reads the top three passages, Recall@3 decides whether a correct answer is possible at all, so we used E for answer generation.
+
+\subsection{Full System Versus Baseline (RQ3)}
+\begin{table}[t]
+\centering
+\caption{Baseline (A) vs.\ full system (E): Recall@3, ``don't know'' replies and right reply language}
+\label{tab:avse}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Recall@3 (\%)} & \multicolumn{2}{c}{``Don't know''} & \multicolumn{2}{c}{Language (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Form & A & E & A & E & A & E\\
+\midrule
+\code{EN}        & 100.0 & 100.0 & 0  & 1  & 76.4 & 76.4\\
+\code{RU\_STD}   & 98.2  & 98.2  & 2  & 0  & 85.5 & 76.4\\
+\code{RU\_SHORT} & 81.8  & 96.4  & 10 & 3  & 87.3 & 87.3\\
+\code{CM}        & 98.2  & 100.0 & 1  & 0  & 81.8 & 83.6\\
+\midrule
+All              & 94.5  & 98.6  & 13 & 4  & 82.7 & 80.9\\
+\bottomrule
+\end{tabular}}
+\end{table}
+The full system raised overall answer accuracy from 90.9\% to 95.5\%, with the largest gain on chat-style Roman Urdu (Fig.~\ref{fig:main}). The Spelling Consistency Score rose from 67.3\% to 83.6\%: 12 questions that had failed in at least one form now passed in all four, while 3 went the other way. Retrieval consistency rose from 49.1\% to 63.6\%. Table~\ref{tab:avse} shows the remaining measures.
+
+The exact McNemar test on the paired results confirms the main effects. The fix corrected 13 answers and broke 3 ($p = 0.021$). At retrieval, it moved the gold passage to rank 1 for 11 queries and pushed none out of rank 1 ($p < 0.001$), and it brought the gold passage into the top three for 9 queries while removing it for none ($p = 0.004$). Within \code{RU\_SHORT} alone, 9 answers were fixed and 2 broken ($p = 0.065$); the subset is suggestive but too small to be significant on its own.
+
+The three answers that became wrong (Q07\_EN, Q16\_RU\_SHORT and Q45\_RU\_SHORT) had the gold passage ranked first in both systems. In all three cases the model replied that it did not know, although the answer was in its context. This points to instability in the language model rather than a retrieval problem.
+
+The reply-language score for \code{RU\_STD} fell from 85.5\% to 76.4\%. Most of the replies counted as wrong were short and contained no Urdu words at all, such as ``30 marks.'' or ``Rs. 53,500.''. Our word-list check cannot classify replies like these, so we do not read this drop as a real change in behaviour.
+\section{Error Analysis and Discussion}
+\begin{table}[t]
+\centering
+\caption{Baseline error types (20 wrong answers out of 220)}
+\label{tab:errors}
+\begin{tabular}{@{}p{6.2cm}c@{}}
+\toprule
+Error type & Count\\
+\midrule
+Gold passage missed, model says it does not know & 10\\
+Gold passage missed, model gives a wrong fact & 2\\
+Gold passage found, model says it does not know & 3\\
+Gold passage found, model gives a wrong or broken answer & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+Retrieval caused most of the baseline errors: of the 20 wrong answers, 12 had no gold passage in the top three. We classified all 20 by hand (Table~\ref{tab:errors}).
+
+Ten of the 20 errors are \code{RU\_SHORT} queries where retrieval failed and the model correctly declined to guess. For example, for ``shehr sy bhr rehny walon k liye transprt ki fes ktni h'' (Q49\_RU\_SHORT), the retriever returned examination passages instead of the transport fee. Refusing is the safer failure, but the student still leaves without an answer. This pattern supports a retrieval-side fix: once the right passage reaches the model, the model usually answers well. When the gold passage was ranked first, accuracy was 96.0\%; when it was not, accuracy was 70.5\%.
+
+The eight generation-side errors reveal a second, smaller problem. The model sometimes ignored an answer that was in its context when the question was in Roman Urdu, and in one case it read ``bees din'' (twenty days) as the ten-day refund rule. No retrieval fix can solve errors of this kind.
+
+The retrieval drop also differed by topic. In \code{RU\_SHORT}, Hit@1 was 33\% for conduct questions and 50\% for refund questions, while grading questions stayed at 100\%. Grading questions contain numbers and symbols (60\%, GPA, D grade) that look the same in any spelling, whereas conduct questions depend on Urdu words (\textit{hartaal}, \textit{siyasi sargarmi}, \textit{chanda}) that have no English counterpart in the passage.
+
+\textbf{What the fix changed.} The fix removed most retrieval failures. With the full system, only 3 of the 220 queries lacked the gold passage in the top three, down from 12. Seven of the ten remaining wrong answers had the gold passage ranked first, so the main bottleneck has moved from retrieval to generation. These seven include the broken reply to Q23\_RU\_STD and the 100\% refund given for ``bees din'' (Q43\_RU\_STD), both of which also failed in the baseline. Table~\ref{tab:examples} shows typical cases. Errors like these need better prompting or a stronger generator, not better retrieval.
+
+\begin{table*}[t]
+\centering
+\caption{Examples of the errors that remain. Retrieved passage IDs and replies are taken from the saved outputs of our runs.}
+\label{tab:examples}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l p{4.6cm} c c c p{3.6cm} p{3.4cm}@{}}
+\toprule
+Query ID & Query & System & Top-3 retrieved & Gold & Reply & What went wrong\\
+\midrule
+Q02\_RU\_SHORT & mai apni attndnc kahan chk kr skta hun & A & C02, C18, C07 & C01 & Mujhe is baare mein maloomat nahin. & gold passage missed; model refuses\\
+Q51\_RU\_SHORT & kia stdnt uni k nam pr chnda jma kr skty hn & E & C12, C18, C20 & C19 & Mujhe is baare mein maloomat nahin. & still missed after the fix\\
+Q28\_RU\_SHORT & 60\% sy km nmbr aen to konsa grd milta h & E & C11, C01, C05 & C11 & 60\% par D grade milta hai. & gold ranked first; wrong fact\\
+Q43\_RU\_STD & Bees din tak kitne percent fees wapas hoti hai? & E & C15, C17, C12 & C15 & 100\% fees wapas hoti hai. & gold ranked first; ``bees din'' misread\\
+Q16\_RU\_SHORT & umra ki wja se mid reh jae to kia dobra ppr hoga & E & C07, C05, C03 & C07 & Mujhe maloom nahi. & gold ranked first; refuses anyway\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\textbf{Which part to use.} The ablation suggests a practical choice. If no extra LLM call is allowed, the normalizer alone (B) delivers most of the \code{RU\_SHORT} retrieval gain at almost no cost, although its lexicon has to be maintained by hand. If one extra call per query is acceptable, the English view (C) gave the best ranking. Because we generated answers only for E, we cannot yet say whether C alone would also give better answers.
+
+\textbf{Cost.} The full system adds one LLM call per query for translation and two extra embedding lookups. On the free Groq tier this roughly doubled the number of API calls, which was the main practical limit in our runs. The normalizer itself adds almost no time.
+
+\textbf{Why a key-fact checker.} Our baseline judge never accepted a wrong answer but rejected 16 correct ones. Because its errors all pointed in one direction, a study relying on the judge would have under-reported accuracy across the board. For small test sets with short factual answers, a list of required facts per question is cheap, transparent and easy to check by hand.
+\section{Limitations}\label{sec:limitations}
+\begin{itemize}
+\item \textbf{Small, single-domain data.} The study uses 55 questions and 21 passages from one prospectus. Results may differ for larger or messier document collections, where retrieval is harder.
+\item \textbf{One writer.} All 220 queries were written by one annotator. Real students may use spellings we did not anticipate, so queries collected from several students would make the test harder and more realistic.
+\item \textbf{Lexicon overlap.} The RU-Norm lexicon was written with knowledge of common spellings, some of which also occur in our queries, so its gains may be optimistic. The English translation view (C) does not depend on the lexicon.
+\item \textbf{One model setup.} We fixed one embedding model, one LLM and one prompt on purpose. Other setups may be more or less sensitive to spelling.
+\item \textbf{Single run.} Each setting was run once. Hosted models can give slightly different outputs across runs even at temperature 0, so small differences (such as the three answers that became refusals) should be read with care.
+\item \textbf{Simple language check.} Reply language is judged with a word list, which cannot classify short replies such as ``60\%.''.
+\item \textbf{Checker built on baseline answers.} The key-fact checker was written while reading the baseline answers. We reduced this risk by checking the full system's answers by hand.
+\end{itemize}
+\section{Conclusion and Future Work}
+A RAG assistant that answers every English question correctly can still fail on one in four chat-style Roman Urdu questions that mean exactly the same thing. On our 220-query test set, retrieval Hit@1 fell from 96.4\% to 61.8\%, accuracy fell from 100\% to 76.4\%, and only 67.3\% of questions were answered correctly in all four spellings. Most of these errors began at retrieval. We also showed that an LLM judge can misreport accuracy on short answers, so manual checks matter in small evaluations like ours. A training-free fix that combines a spelling normalizer, an English translation view and Reciprocal Rank Fusion raised chat-style accuracy to 89.1\% and the Spelling Consistency Score to 83.6\%. After the fix, most remaining errors came from the language model overlooking a correct passage, which makes generation the next problem to solve.
+
+In future work, we plan to collect naturally written queries from many students, index the full prospectus to make retrieval harder, compare other retrievers and language models, generate answers with the English view alone, repeat runs to measure variance, and let the normalizer learn spellings from data instead of a hand-written list. We release our queries and code so that others can test their own systems.
+
+\section*{Data and Code Availability}
+The RU-SpellRAG queries are available at \url{https://huggingface.co/datasets/Hassnain615/Queries}. The notebooks for the baseline and the fix are available at \url{https://github.com/Hassnain615/Robustness-of-RAG}.
+
+\begin{thebibliography}{00}
+\bibitem{lewis2020rag} P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive {NLP} tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+\bibitem{butt2025romanurdu} M.~U.~T. Butt, S.~Varanasi, and G.~Neumann, ``Roman {Urdu} as a low-resource language: Building the first {IR} dataset and baseline,'' in \emph{Proc. 1st Workshop on Advancing NLP for Low-Resource Languages (RANLP)}, Varna, Bulgaria, 2025, pp. 82--87.
+\bibitem{zeng2026csr} Q.~Zeng \emph{et al.}, ``Code-switching information retrieval: Benchmarks, analysis, and the limits of current retrievers,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2026}, 2026, pp. 13055--13071.
+\bibitem{cormack2009rrf} G.~V. Cormack, C.~L.~A. Clarke, and S.~B{\"u}ttcher, ``Reciprocal rank fusion outperforms {Condorcet} and individual rank learning methods,'' in \emph{Proc. 32nd Int. ACM SIGIR Conf.}, 2009, pp. 758--759.
+\bibitem{chari2025lost} A.~Chari, I.~Ounis, and S.~MacAvaney, ``Lost in transliteration: Bridging the script gap in neural {IR},'' in \emph{Proc. 48th Int. ACM SIGIR Conf. Research and Development in Information Retrieval}, Padua, Italy, 2025.
+\bibitem{ahmad2026drrag} S.~Ahmad, M.~Hammad, M.~Zeeshan, F.~Ullah, and A.~Karim, ``{DR-RAG}: Addressing retrieval misalignment in low-resource {Urdu} question answering,'' in \emph{Proc. 2nd Workshop on Challenges in Processing South Asian Languages (CHiPSAL)}, 2026, pp. 49--58.
+\bibitem{li2026drift} B.~Li, Z.~Xu, and R.~Xie, ``Language drift in multilingual retrieval-augmented generation: Characterization and decoding-time mitigation,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, 2026.
+\bibitem{gupta2024codemixer} A.~Gupta, A.~Bhogal, and K.~Ghosh, ``Code-Mixer Ya Nahi: Novel approaches to measuring multilingual {LLMs}' code-mixing capabilities,'' arXiv:2410.11079, 2024.
+\bibitem{chen2024m3} J.~Chen, S.~Xiao, P.~Zhang, K.~Luo, D.~Lian, and Z.~Liu, ``{M3-Embedding}: Multi-linguality, multi-functionality, multi-granularity text embeddings through self-knowledge distillation,'' in \emph{Findings of the Association for Computational Linguistics: ACL 2024}, 2024.
+\bibitem{openai2025gptoss} OpenAI, ``gpt-oss-120b \& gpt-oss-20b model card,'' arXiv:2508.10925, 2025.
+\bibitem{zheng2023judge} L.~Zheng \emph{et al.}, ``Judging {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena},'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\bibitem{mcnemar1947} Q.~McNemar, ``Note on the sampling error of the difference between correlated proportions or percentages,'' \emph{Psychometrika}, vol.~12, no.~2, pp. 153--157, 1947.
+\end{thebibliography}
+\end{document}

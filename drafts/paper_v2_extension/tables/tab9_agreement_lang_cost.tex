@@ -1,0 +1,52 @@
+\begin{table}[t]
+\centering
+\caption{\rev{Held-out spelling variation and lexicon coverage (per form, mean over writer pairs / writers). S0 = original annotator.}}
+\label{tab:agreement}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Form & Same text & Char.\ edit dist. & Token Jaccard & Tokens in lexicon / unseen\\
+\midrule
+\code{RU\_SHORT} & \PN & \PN & \PN & \PN\\
+\code{CM}        & \PN & \PN & \PN & \PN\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\rev{Reply language judged by two people (all replies of A and E). Language-neutral replies contain only numbers or names.}}
+\label{tab:language}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & A & E & \\
+\midrule
+Right language, all replies        & \PN & \PN & \\
+Right language, excl.\ neutral     & \PN & \PN & \\
+Language-neutral replies           & \PN & \PN & \\
+Replies with Urdu script           & \PN & \PN & \\
+\midrule
+Cohen's $\kappa$ (two raters)      & \multicolumn{2}{c}{\PN} & \\
+Word-list check vs.\ people (agreement) & \multicolumn{2}{c}{\PN} & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\rev{Cost and latency per query (median; p90 in brackets). Groq free tier; the fixed rate-limit pause is excluded.}}
+\label{tab:cost}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Setting & LLM calls & Input tokens & Output tokens & LLM time (s) & Retrieval time (ms)\\
+\midrule
+A & 1 & \PN & \PN & \PN & \PN\\
+B & 1 & \PN & \PN & \PN & \PN\\
+C & 2 & \PN & \PN & \PN & \PN\\
+E & 2 & \PN & \PN & \PN & \PN\\
+E + reranker & 2 & \PN & \PN & \PN & \PN\\
+\bottomrule
+\end{tabular}}
+\end{table}

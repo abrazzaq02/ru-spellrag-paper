@@ -1,0 +1,31 @@
+\section{Results}
+\input{figures/fig1_baseline_vs_full}
+\input{tables/tab2_baseline}
+\input{tables/tab3_ablation}
+
+\subsection{Baseline (RQ1, RQ2)}
+The baseline answered every English question correctly, but its accuracy fell to 76.4\% on chat-style Roman Urdu (Table~\ref{tab:baseline}), even though the meaning and the gold answer were identical across the four forms.
+
+The drop is clearest at retrieval. Hit@1 fell by 34.6 points from \code{EN} to \code{RU\_SHORT}, and Recall@3 fell from 100\% to 81.8\%. In other words, for roughly one chat-style question in five, the correct passage never reached the model. Code-mixed questions did better than standard Roman Urdu, probably because they contain English keywords (fee, refund, midterm) that also appear in the English passages.
+
+Across all four forms, the gold passage was ranked first every time for only 49.1\% of the questions, and the Spelling Consistency Score was 67.3\%. So for about one question in three, at least one way of writing it led to a wrong answer.
+
+Reply language was a separate weak point. Our word-list check flagged 13 of the 55 English questions as answered in Roman Urdu, even though the prompt asked for the language of the question, and five replies slipped into Urdu script in the middle of a Roman Urdu sentence.
+
+\subsection{LLM Judge Versus Manual Labels}
+The LLM judge reported lower accuracy than our manual labels for every form: 94.5\% vs.\ 100\% (\code{EN}), 83.6\% vs.\ 90.9\% (\code{RU\_STD}), 70.9\% vs.\ 76.4\% (\code{RU\_SHORT}) and 85.5\% vs.\ 96.4\% (\code{CM}). All 16 disagreements were correct answers marked as wrong. With the judge, the gap between \code{EN} and \code{RU\_SHORT} happens to be 23.6 points either way, but every absolute number would be too low, and the drop for \code{CM} would appear as 9.0 points instead of 3.6. For this reason, the rest of the paper uses the key-fact checker with manual verification.
+
+\subsection{Retrieval Ablation (RQ3)}
+Every new view improved retrieval on chat-style Roman Urdu, but no single setting was best on every measure (Table~\ref{tab:ablation}). Three findings stand out.
+
+First, the normalizer alone (B) raised \code{RU\_SHORT} Hit@1 from 61.8\% to 78.2\% and \code{RU\_SHORT} Recall@3 from 81.8\% to 96.4\% without any LLM call. It slightly hurt \code{RU\_STD} (74.5\% to 70.9\%), where there was little to normalize. Second, the English view alone (C) gave the best Hit@1 and MRR, which makes sense given that all passages are in English. Third, fusing views does not always add up: D was worse than B on \code{RU\_SHORT}, because the weak original ranking pulled the fused ranking down. The full system E reached the highest Recall@3 (98.6\%). Since the model reads the top three passages, Recall@3 decides whether a correct answer is possible at all, so we used E for answer generation.
+
+\subsection{Full System Versus Baseline (RQ3)}
+\input{tables/tab4_A_vs_E}
+The full system raised overall answer accuracy from 90.9\% to 95.5\%, with the largest gain on chat-style Roman Urdu (Fig.~\ref{fig:main}). The Spelling Consistency Score rose from 67.3\% to 83.6\%: 12 questions that had failed in at least one form now passed in all four, while 3 went the other way. Retrieval consistency rose from 49.1\% to 63.6\%. Table~\ref{tab:avse} shows the remaining measures.
+
+The exact McNemar test on the paired results confirms the main effects. The fix corrected 13 answers and broke 3 ($p = 0.021$). At retrieval, it moved the gold passage to rank 1 for 11 queries and pushed none out of rank 1 ($p < 0.001$), and it brought the gold passage into the top three for 9 queries while removing it for none ($p = 0.004$). Within \code{RU\_SHORT} alone, 9 answers were fixed and 2 broken ($p = 0.065$); the subset is suggestive but too small to be significant on its own.
+
+The three answers that became wrong (Q07\_EN, Q16\_RU\_SHORT and Q45\_RU\_SHORT) had the gold passage ranked first in both systems. In all three cases the model replied that it did not know, although the answer was in its context. This points to instability in the language model rather than a retrieval problem.
+
+The reply-language score for \code{RU\_STD} fell from 85.5\% to 76.4\%. Most of the replies counted as wrong were short and contained no Urdu words at all, such as ``30 marks.'' or ``Rs. 53,500.''. Our word-list check cannot classify replies like these, so we do not read this drop as a real change in behaviour.

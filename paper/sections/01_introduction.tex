@@ -1,0 +1,21 @@
+\section{Introduction}
+Universities are beginning to use chatbots that answer student questions from official documents such as fee schedules and examination rules. Most of these systems rely on retrieval-augmented generation (RAG)~\cite{lewis2020rag}: they first look up the passages most related to the question and then ask a language model to write an answer from them. If the lookup returns the wrong passage, the answer is wrong, or the model says it does not know.
+
+In Pakistan, a large share of students type in Roman Urdu, that is, Urdu written with the Latin alphabet. Roman Urdu has no standard spelling. One student types ``fee kab tak jama karwani hai'', another types ``fee kb tk jma krwani ha'', and a third mixes in English: ``fees kab tak submit karni hai''. Any reader sees one question here. A retriever may see three different ones.
+
+Earlier work has looked at parts of this problem. Butt et al.\ built the first Roman Urdu retrieval dataset~\cite{butt2025romanurdu}, but it evaluates retrieval only, and its Roman Urdu text was produced by machine transliteration, so each query has a single spelling. Zeng et al.\ showed that code-switched queries hurt many retrievers~\cite{zeng2026csr}, but Urdu was not among their languages and they left spelling variation for future work. As far as we know, no study has measured how spelling variation in Roman Urdu affects a complete RAG pipeline, from retrieval through to the final answer.
+
+We study three questions:
+\begin{itemize}
+\item \textbf{RQ1:} How much does retrieval quality drop when the same question is written in different Roman Urdu spellings?
+\item \textbf{RQ2:} Does the final answer change, and does it come back in the right language?
+\item \textbf{RQ3:} Can a simple retrieval-side fix, with no model training, reduce the drop?
+\end{itemize}
+
+This paper makes four contributions:
+\begin{enumerate}
+\item \textbf{RU-SpellRAG}, a test set of 55 questions over a real university prospectus, each written in four spelling forms (220 queries), with the correct answer and the correct passage marked for every query.
+\item The \textbf{Spelling Consistency Score} (SCS): the share of questions a system answers correctly in all four forms.
+\item A \textbf{baseline study} that locates where the system fails, including evidence that an LLM judge is unreliable for short answers.
+\item A \textbf{light, training-free fix}, a spelling normalizer plus an English translation view combined with Reciprocal Rank Fusion~\cite{cormack2009rrf}, together with an ablation of each part.
+\end{enumerate}

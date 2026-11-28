@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Examples of the errors that remain. Retrieved passage IDs and replies are taken from the saved outputs of our runs.}
+\label{tab:examples}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l p{4.6cm} c c c p{3.6cm} p{3.4cm}@{}}
+\toprule
+Query ID & Query & System & Top-3 retrieved & Gold & Reply & What went wrong\\
+\midrule
+Q02\_RU\_SHORT & mai apni attndnc kahan chk kr skta hun & A & C02, C18, C07 & C01 & Mujhe is baare mein maloomat nahin. & gold passage missed; model refuses\\
+Q51\_RU\_SHORT & kia stdnt uni k nam pr chnda jma kr skty hn & E & C12, C18, C20 & C19 & Mujhe is baare mein maloomat nahin. & still missed after the fix\\
+Q28\_RU\_SHORT & 60\% sy km nmbr aen to konsa grd milta h & E & C11, C01, C05 & C11 & 60\% par D grade milta hai. & gold ranked first; wrong fact\\
+Q43\_RU\_STD & Bees din tak kitne percent fees wapas hoti hai? & E & C15, C17, C12 & C15 & 100\% fees wapas hoti hai. & gold ranked first; ``bees din'' misread\\
+Q16\_RU\_SHORT & umra ki wja se mid reh jae to kia dobra ppr hoga & E & C07, C05, C03 & C07 & Mujhe maloom nahi. & gold ranked first; refuses anyway\\
+\bottomrule
+\end{tabular}}
+\end{table*}

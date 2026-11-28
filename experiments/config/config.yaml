@@ -1,0 +1,63 @@
+# RU-SpellRAG v2 experiment configuration.
+# Everything an experiment depends on is here; scripts log a copy + sha256 with every output.
+project: ru_spellrag_v2
+
+paths:
+  kb_small: data/original/knowledge_base.json          # the 21 passages (user upload, read-only)
+  queries: data/original/queries.csv                   # the 220 queries (user upload, read-only)
+  original_outputs: data/original_outputs              # copy of Drive ru_spellrag/ (read-only)
+  translations_original: data/original_outputs/translations.csv
+  kb_large: data/derived/corpus_large.json             # built by 40_build_corpus.py
+  gold_large: data/derived/gold_large.csv              # built by 42_ingest_gold_labels.py
+  heldout_queries: data/heldout/heldout_queries.csv    # built by 51_ingest_student_sheets.py
+  outputs: outputs
+
+frozen_method:            # identical to the paper (do not change; add new keys for new conditions)
+  embedding_model: BAAI/bge-m3
+  dense_backend_replication: chroma   # used only by 03_replicate_retrieval.py
+  dense_backend: exact                # brute-force cosine for all new experiments
+  top_k: 3
+  rrf_k: 60
+  llm_model: openai/gpt-oss-20b
+  llm_params: {temperature: 0, max_tokens: 800, reasoning_effort: low}
+  rate_limit_pause_s: 3.0
+  max_retries: 6
+  normalizer: ru_norm_v1
+  checker: checker_v1
+  language_detector: langdetect_v1 (threshold 0.12)
+
+baselines:                # R3
+  bm25: {k1: 1.5, b: 0.75, tokenizer: "lowercase [a-z0-9]+"}
+  e5:
+    model: intfloat/multilingual-e5-large
+    query_prefix: "query: "
+    passage_prefix: "passage: "
+  reranker:
+    model: BAAI/bge-reranker-v2-m3
+    top_n: 20
+    max_length: 512
+
+experiments:
+  c_alone:        {system: C, runs: 1}                         # R4
+  oracle:         {system: ORACLE, runs: 1, context: gold_passage_only}   # R5 (decision 1)
+  e_repeats:      {system: E, runs: 5, translations: frozen_original}    # R7 (decision 2)
+  # translations: frozen_original => retrieval identical to the paper's E; variance = generation only.
+  # Set to "per_run" to also re-translate each run (adds 220 calls/run).
+
+bootstrap: {B: 10000, seed: 20261127, alpha: 0.05, cluster: qid}   # R6
+
+corpus_large:             # R2
+  target_chunks: [150, 300]
+  chunk_words: [120, 220]           # min/max words per new chunk
+  keep_original_21: true
+
+heldout:                  # R1 / R11
+  forms: [RU_SHORT, CM]             # decision 3
+  n_students: [3, 5]
+  sheet_seed: 20261127
+
+cost:                     # R9 - fill in from Groq's pricing page on the day you run; null = tokens only
+  price_per_million_input_usd: null
+  price_per_million_output_usd: null
+  price_source_and_date: null
+  groq_tier: free                   # decision 4

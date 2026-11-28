@@ -1,0 +1,79 @@
+% =====================================================================
+%  Same Question, Different Spelling -- REVISED MANUSCRIPT (v2, draft)
+%  Overleaf: set Compiler = pdfLaTeX, Main document = main.tex
+%
+%  REVISION MARKUP
+%    \rev{...}      new/changed text (blue while \showrevisionstrue)
+%    \pending{...}  a number or statement that waits for an experiment
+%                   (red box). NEVER replace a \pending with a value that
+%                   does not come from a saved output file (see REVISION_NOTES.md).
+%  To produce a clean camera-ready PDF: \showrevisionsfalse AND remove every
+%  \pending (the PDF prints a warning count on the last page if any remain).
+% =====================================================================
+\IfFileExists{IEEEtran.cls}
+  {\documentclass[conference]{IEEEtran}}
+  {\documentclass[10pt,twocolumn]{article}}   % local fallback only; Overleaf has IEEEtran
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- fallbacks when IEEEtran is not installed (local test builds) ----------
+\makeatletter
+\@ifclassloaded{IEEEtran}{}{%
+  \usepackage[margin=0.75in]{geometry}
+  \newcommand{\IEEEauthorblockN}[1]{#1\\}
+  \newcommand{\IEEEauthorblockA}[1]{\small #1}
+  \newenvironment{IEEEkeywords}{\par\noindent\textbf{\textit{Index Terms}---}}{\par}
+}
+\makeatother
+
+% ---------- revision macros ----------
+\newif\ifshowrevisions \showrevisionstrue
+\definecolor{revblue}{RGB}{0,70,160}
+\definecolor{pendred}{RGB}{200,0,0}
+\newcounter{pendingcount}
+\newcommand{\rev}[1]{\ifshowrevisions{\color{revblue}#1}\else#1\fi}
+\newcommand{\pending}[1]{\stepcounter{pendingcount}%
+  {\color{pendred}\sffamily\footnotesize[\textbf{PENDING:}~#1]}}
+\newcommand{\PN}{\stepcounter{pendingcount}{\color{pendred}\sffamily\footnotesize[P]}}   % table-cell placeholder (counted)
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Same Question, Different Spelling: Robustness of Retrieval-Augmented Generation to Roman Urdu Spelling Variation}
+
+\author{\IEEEauthorblockN{Hassnain Soomro, Aqib Ahmed, Abdul Razaque, Liaquat Ali}
+\IEEEauthorblockA{Department of Artificial Intelligence\\
+Aror University of Art, Architecture, Design and Heritage, Sukkur, Pakistan\\
+\{f23ari13, f23ari35, f23ari02, f23ari29\}@aror.edu.pk}}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_dataset}
+\input{sections/04_method}
+\input{sections/05_results}
+\input{sections/06_discussion}
+\input{sections/07_limitations}
+\input{sections/08_conclusion}
+
+\IfFileExists{IEEEtran.bst}{\bibliographystyle{IEEEtran}}{\bibliographystyle{ieeetr}}
+\bibliography{references}
+
+\ifnum\value{pendingcount}>0
+  \par\vspace{1em}\noindent\fcolorbox{pendred}{pendred!8}{\parbox{0.95\columnwidth}{\small\color{pendred}
+  \textbf{Draft status:} \arabic{pendingcount} PENDING item(s) remain. Do not submit.}}
+\fi
+\end{document}

@@ -1,0 +1,69 @@
+{
+  "time_utc": "2026-11-27T18:51:10+00:00",
+  "files": {
+    "data/original/knowledge_base.json": {
+      "MISSING": true
+    },
+    "data/original/queries.csv": {
+      "MISSING": true
+    },
+    "src/rsr/ru_norm_v1.py": {
+      "sha256": "a6ef8685154308e1101cba2963b5ba622e1c494a7f90436eaaf719a48043d90f"
+    },
+    "src/rsr/prompts_v1.py": {
+      "sha256": "4fe05b4db4a14ceb86c284bb04b369bcbf6b79921b2b9de80556789356377272"
+    },
+    "src/rsr/checker_v1.py": {
+      "sha256": "a09c9522dc71e58d4bc3f5eac60095692f32c38855ae919e52a1f6f08d012256"
+    },
+    "src/rsr/langdetect_v1.py": {
+      "sha256": "b36538b3b4be6853a7e3ec1c07c9e28848678647de2fe9375ff9b50679080c51"
+    },
+    "original/baseline_rag.ipynb": {
+      "sha256": "4c56e6726641cef885dc81c958bc01da7a87a9ceedb5862e0d270554632553ae"
+    },
+    "original/fix_rag.ipynb": {
+      "sha256": "460c07bfc319abb2483adb3022b81a0694db7dd3ff9bfd83a6810563b8e05a90"
+    },
+    "data/original_outputs/answers.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/judge.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/baseline_answers.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/baseline_results.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/translations.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/answers_fixed.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/ablation_retrieval.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/fixed_results.csv": {
+      "MISSING": true
+    },
+    "data/original_outputs/manual_check_fixed.csv": {
+      "MISSING": true
+    }
+  },
+  "problems": [
+    "missing data/original/knowledge_base.json",
+    "missing data/original/queries.csv",
+    "missing data/original_outputs/answers.csv",
+    "missing data/original_outputs/judge.csv",
+    "missing data/original_outputs/baseline_answers.csv",
+    "missing data/original_outputs/baseline_results.csv",
+    "missing data/original_outputs/translations.csv",
+    "missing data/original_outputs/answers_fixed.csv",
+    "missing data/original_outputs/ablation_retrieval.csv",
+    "missing data/original_outputs/fixed_results.csv",
+    "missing data/original_outputs/manual_check_fixed.csv"
+  ]
+}

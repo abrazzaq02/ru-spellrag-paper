@@ -1,0 +1,27 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=left, xbar, width=0.52\columnwidth, height=4.6cm, bar width=4pt,
+  xmin=55, xmax=100, xtick={60,80,100}, symbolic y coords={CM,RUSHORT,RUSTD,EN}, ytick={CM,RUSHORT,RUSTD,EN},
+  yticklabels={\code{CM},\code{RU\_SHORT},\code{RU\_STD},\code{EN}}, y tick label style={font=\scriptsize},
+  x tick label style={font=\scriptsize}, title={\scriptsize Retrieval Hit@1 (\%)}, enlarge y limits=0.2,
+  nodes near coords, nodes near coords style={font=\tiny}, legend style={draw=none,font=\scriptsize},
+  legend to name=fig1legend, legend columns=2]
+\addplot[fill=gray!45, draw=gray!70] coordinates {(96.4,EN) (74.5,RUSTD) (61.8,RUSHORT) (87.3,CM)};
+\addplot[fill=blue!55, draw=blue!70] coordinates {(96.4,EN) (76.4,RUSTD) (78.2,RUSHORT) (89.1,CM)};
+\legend{Baseline (A), Full system (E)}
+\end{axis}
+\begin{axis}[
+  at={(left.east)}, anchor=west, xshift=4mm, xbar, width=0.52\columnwidth, height=4.6cm, bar width=4pt,
+  xmin=55, xmax=100, xtick={60,80,100}, symbolic y coords={CM,RUSHORT,RUSTD,EN}, ytick={CM,RUSHORT,RUSTD,EN}, yticklabels={},
+  x tick label style={font=\scriptsize}, title={\scriptsize Answer accuracy (\%)}, enlarge y limits=0.2,
+  nodes near coords, nodes near coords style={font=\tiny}]
+\addplot[fill=gray!45, draw=gray!70] coordinates {(100,EN) (90.9,RUSTD) (76.4,RUSHORT) (96.4,CM)};
+\addplot[fill=blue!55, draw=blue!70] coordinates {(98.2,EN) (94.5,RUSTD) (89.1,RUSHORT) (100,CM)};
+\end{axis}
+\end{tikzpicture}\\[1mm]
+\ref{fig1legend}
+\caption{Baseline (A) vs.\ full system (E) by query form, 55 queries per form. The x-axis starts at 55\%.}
+\label{fig:main}
+\end{figure}

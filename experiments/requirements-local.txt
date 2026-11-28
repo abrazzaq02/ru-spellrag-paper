@@ -1,0 +1,8 @@
+# Local analysis scripts (no GPU, no API): 01, 02, 03, 05, 30-34, 40-42, 50-52
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+pyyaml
+openpyxl
+pdfplumber
+pytest

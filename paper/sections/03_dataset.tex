@@ -1,0 +1,10 @@
+\section{The RU-SpellRAG Dataset}
+\textbf{Knowledge base.} We used the student policy pages of the Aror University prospectus: examination eligibility, the examination schedule, marks distribution, grading, course withdrawal, the fee structure, fee refunds, transport and hostel charges, and the code of conduct. Some of this material was in tables stored as images, which we typed out by hand. We split the text into 21 short passages, one per topic, so that every question has exactly one correct passage. All passages are in English, as in the original prospectus.
+
+\textbf{Questions.} We wrote 55 questions that a student might realistically ask, such as how much fee is refunded when leaving in the first ten days, or what the minimum passing mark is. Each question has a short gold answer and the ID of its gold passage. We then wrote every question in the four forms shown in Table~\ref{tab:forms}.
+
+\input{tables/tab1_forms}
+
+This gives 220 queries. The four forms of a question share the same meaning and the same gold answer, so any difference in the result can only come from wording and spelling. The questions fall into ten categories; fees form the largest group (15 questions) and grading the smallest (3). We expect an English reply to English questions and a Roman Urdu reply to the three Roman Urdu forms.
+
+The \code{RU\_SHORT} forms follow common texting habits: dropped vowels (\textit{ktni}, \textit{smstr}), shortened function words (\textit{k} for \textit{ke}, \textit{ha} for \textit{hai}, \textit{kb} for \textit{kab}), and \textit{y} endings (\textit{krny}, \textit{skty}). All queries were written by a single annotator; we return to this limitation in Section~\ref{sec:limitations}.

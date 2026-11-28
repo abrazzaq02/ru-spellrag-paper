@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Baseline (A) vs.\ full system (E): Recall@3, ``don't know'' replies and right reply language}
+\label{tab:avse}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Recall@3 (\%)} & \multicolumn{2}{c}{``Don't know''} & \multicolumn{2}{c}{Language (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Form & A & E & A & E & A & E\\
+\midrule
+\code{EN}        & 100.0 & 100.0 & 0  & 0$^{\dagger}$ & 76.4 & 76.4\\
+\code{RU\_STD}   & 98.2  & 98.2  & 2  & 0  & 85.5 & 76.4\\
+\code{RU\_SHORT} & 81.8  & 96.4  & 10 & 3  & 87.3 & 87.3\\
+\code{CM}        & 98.2  & 100.0 & 1  & 0  & 81.8 & 83.6\\
+\midrule
+All              & 94.5  & 98.6  & 13 & 3$^{\dagger}$ & 82.7 & 80.9\\
+\bottomrule
+\end{tabular}\\[1mm]
+\parbox{\columnwidth}{\footnotesize \rev{$^{\dagger}$\pending{The E answer to Q07\_EN is ``I don't know.'' written with a typographic apostrophe, which the counting pattern missed; with it counted, E has 1 (EN) and 4 (All) ``don't know'' replies. Verify against fixed\_results.csv, then update these two cells and remove this note.}}}
+\end{table}

@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\caption{\rev{Retriever baselines on the 21-passage corpus (Hit@1 per form; Recall@3 and MRR over all 220 queries). bge-m3 rows are from Table~\ref{tab:ablation}.}}
+\label{tab:retrievers}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Retriever & View & \code{EN} & \code{RU\_STD} & \code{RU\_SHORT} & \code{CM} & Recall@3 & MRR\\
+\midrule
+\multirow{4}{*}{BM25}            & A & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & B & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & C & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & E & \PN & \PN & \PN & \PN & \PN & \PN\\
+\midrule
+\multirow{4}{*}{multilingual-E5} & A & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & B & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & C & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & E & \PN & \PN & \PN & \PN & \PN & \PN\\
+\midrule
+\multirow{4}{*}{bge-m3}          & A & 96.4\% & 74.5\% & 61.8\% & 87.3\% & 94.5\% & 0.866\\
+                                 & B & 96.4\% & 70.9\% & 78.2\% & 87.3\% & 98.2\% & 0.899\\
+                                 & C & 94.5\% & 92.7\% & 81.8\% & 92.7\% & 97.7\% & 0.938\\
+                                 & E & 96.4\% & 76.4\% & 78.2\% & 89.1\% & 98.6\% & 0.915\\
+\midrule
+\multirow{3}{*}{\shortstack[l]{bge-m3 +\\reranker}} & A & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & C & \PN & \PN & \PN & \PN & \PN & \PN\\
+                                 & E & \PN & \PN & \PN & \PN & \PN & \PN\\
+\bottomrule
+\end{tabular}
+\end{table*}

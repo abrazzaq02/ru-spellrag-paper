@@ -1,0 +1,32 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.85\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=3pt, fill=white},
+  view/.style={box, fill=blue!6, minimum width=24mm},
+  arr/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box, minimum width=22mm] (q) {User query\\[-1pt]\textit{exam dny k liye km se}\\[-1pt]\textit{km ktni attendance zrori ha}};
+\node[view, right=8mm of q, yshift=10mm] (a) {A: query as typed};
+\node[view, right=8mm of q] (b) {B: RU-Norm\\[-1pt](rules + 175-entry lexicon)};
+\node[view, right=8mm of q, yshift=-10mm] (c) {C: English translation\\[-1pt](gpt-oss-20b)};
+\node[box, right=7mm of b] (emb) {bge-m3\\[-1pt]embeddings\\[-1pt]+ ranking};
+\node[box, right=6mm of emb] (rrf) {RRF\\[-1pt]$k{=}60$};
+\node[box, right=6mm of rrf] (top) {top-3\\[-1pt]passages};
+\node[box, right=6mm of top] (llm) {gpt-oss-20b\\[-1pt]answer};
+\node[box, below=5mm of emb, minimum width=18mm, fill=gray!8] (kb) {Prospectus\\[-1pt]passages};
+\draw[arr] (q.east) -- ++(3mm,0) |- (a.west);
+\draw[arr] (q.east) -- (b.west);
+\draw[arr] (q.east) -- ++(3mm,0) |- (c.west);
+\draw[arr] (a.east) -- (emb.west);
+\draw[arr] (b.east) -- (emb.west);
+\draw[arr] (c.east) -- (emb.west);
+\draw[arr] (kb) -- (emb);
+\draw[arr] (emb) -- (rrf);
+\draw[arr] (rrf) -- (top);
+\draw[arr] (top) -- (llm);
+\draw[arr, dashed] (q.north) |- ([yshift=4mm]a.north) -| node[pos=0.25, above, font=\sffamily\tiny]{original question} (llm.north);
+\end{tikzpicture}}
+\caption{\rev{The full system (E). The query is turned into three views; each is ranked against the passages with bge-m3, the three rankings are fused with RRF, and the top three passages are given to the language model with the original question. The baseline (A) uses only the first view.}}
+\label{fig:pipeline}
+\end{figure*}

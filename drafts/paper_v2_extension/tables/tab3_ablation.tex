@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Retrieval results for the five settings (Hit@1 per form; Recall@3 and MRR over all 220 queries). Best value in each column in bold.}
+\label{tab:ablation}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Setting & \code{EN} & \code{RU\_STD} & \code{RU\_SHORT} & \code{CM} & Recall@3 (all) & MRR (all)\\
+\midrule
+A: original (baseline)  & \textbf{96.4\%} & 74.5\% & 61.8\% & 87.3\% & 94.5\% & 0.866\\
+B: normalized           & \textbf{96.4\%} & 70.9\% & 78.2\% & 87.3\% & 98.2\% & 0.899\\
+C: English translation  & 94.5\% & \textbf{92.7\%} & \textbf{81.8\%} & \textbf{92.7\%} & 97.7\% & \textbf{0.938}\\
+D: A + B (RRF)          & \textbf{96.4\%} & 74.5\% & 69.1\% & 87.3\% & 96.8\% & 0.887\\
+E: A + B + C (RRF)      & \textbf{96.4\%} & 76.4\% & 78.2\% & 89.1\% & \textbf{98.6\%} & 0.915\\
+\bottomrule
+\end{tabular}
+\end{table*}
