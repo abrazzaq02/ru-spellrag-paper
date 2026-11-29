@@ -1,7 +1,7 @@
 # Same Question, Different Spelling
 **Robustness of Retrieval-Augmented Generation to Roman Urdu Spelling Variation**
 
-Hassnain Soomro, Aqib Ahmed, Abdul Razaque, 
+Abdul Razaque, Hassnain Soomro, Aqib Ahmed,  
 Department of Artificial Intelligence, Aror University of Art, Architecture, Design and Heritage, Sukkur, Pakistan
 
 ## Repository layout
